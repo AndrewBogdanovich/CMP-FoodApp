@@ -3,6 +3,8 @@
 **/build/
 !src/**/build/
 .kotlin/
+out/
+*.class
 
 ## Local config
 local.properties
