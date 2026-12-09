@@ -45,6 +45,9 @@ kotlin {
             implementation(libs.mvikotlin.extensions.coroutines)
 
             implementation(libs.kotlinx.coroutines.core)
+
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
     }
 }

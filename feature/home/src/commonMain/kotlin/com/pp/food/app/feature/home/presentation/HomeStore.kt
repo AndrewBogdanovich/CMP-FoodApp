@@ -8,6 +8,7 @@ import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
 import com.pp.food.app.domain.address.DeliveryAddress
 import com.pp.food.app.domain.address.DeliveryAddressRepository
 import com.pp.food.app.domain.recipe.Recipe
+import com.pp.food.app.domain.recipe.RecipeListFilter
 import com.pp.food.app.domain.recipe.RecipeRepository
 import com.pp.food.app.domain.recipe.RecipeRepositoryException
 import kotlinx.coroutines.Job
@@ -18,15 +19,16 @@ interface HomeStore : Store<HomeStore.Intent, HomeStore.State, HomeStore.Label> 
     sealed interface Intent {
         data object OpenAddresses : Intent
         data object OpenCatalog : Intent
-        data class SelectCategory(val category: String?) : Intent
+        data class SelectFilter(val filter: RecipeListFilter) : Intent
         data class OpenRecipe(val recipeId: Long) : Intent
+        data object CreateRecipe : Intent
         data object RetrySeed : Intent
     }
 
     data class State(
         val currentAddressLine: String? = null,
         val hasActiveAddress: Boolean = false,
-        val selectedCategory: String? = null,
+        val selectedFilter: RecipeListFilter = RecipeListFilter.All,
         val categories: List<String> = emptyList(),
         val recipes: List<Recipe> = emptyList(),
         val recipesLoading: Boolean = true,
@@ -37,6 +39,7 @@ interface HomeStore : Store<HomeStore.Intent, HomeStore.State, HomeStore.Label> 
         data object OpenAddressList : Label
         data object OpenCatalog : Label
         data class OpenRecipe(val recipeId: Long) : Label
+        data object OpenCreateRecipe : Label
     }
 }
 
@@ -66,7 +69,7 @@ class HomeStoreFactory(
         data class RecipesLoaded(val recipes: List<Recipe>) : Msg
         data object RecipesLoading : Msg
         data class RecipesFailed(val message: String) : Msg
-        data class CategorySelected(val category: String?) : Msg
+        data class FilterSelected(val filter: RecipeListFilter) : Msg
     }
 
     private inner class ExecutorImpl :
@@ -83,8 +86,9 @@ class HomeStoreFactory(
             when (intent) {
                 HomeStore.Intent.OpenAddresses -> onOpenAddresses()
                 HomeStore.Intent.OpenCatalog -> onOpenCatalog()
-                is HomeStore.Intent.SelectCategory -> onSelectCategory(intent.category)
+                is HomeStore.Intent.SelectFilter -> onSelectFilter(intent.filter)
                 is HomeStore.Intent.OpenRecipe -> onOpenRecipe(intent.recipeId)
+                HomeStore.Intent.CreateRecipe -> onCreateRecipe()
                 HomeStore.Intent.RetrySeed -> onRetrySeed()
             }
         }
@@ -93,7 +97,7 @@ class HomeStoreFactory(
             observeActiveAddress()
             observeCategories()
             scope.launch {
-                seedAndObserveRecipes(category = state().selectedCategory)
+                seedAndObserveRecipes(filter = state().selectedFilter)
             }
         }
 
@@ -113,7 +117,7 @@ class HomeStoreFactory(
             }
         }
 
-        private suspend fun seedAndObserveRecipes(category: String?) {
+        private suspend fun seedAndObserveRecipes(filter: RecipeListFilter) {
             dispatch(Msg.RecipesLoading)
             try {
                 recipeRepository.ensureSeeded()
@@ -124,26 +128,26 @@ class HomeStoreFactory(
                 dispatch(Msg.RecipesFailed(error.message ?: "Не удалось загрузить рецепты"))
                 return
             }
-            observeRecipes(category)
+            observeRecipes(filter)
         }
 
-        private fun observeRecipes(category: String?) {
+        private fun observeRecipes(filter: RecipeListFilter) {
             recipesJob?.cancel()
             recipesJob = scope.launch {
-                recipeRepository.observeRecipes(category).collectLatest { recipes ->
+                recipeRepository.observeRecipes(filter).collectLatest { recipes ->
                     dispatch(Msg.RecipesLoaded(recipes))
                 }
             }
         }
 
-        private fun onSelectCategory(category: String?) {
-            dispatch(Msg.CategorySelected(category))
-            observeRecipes(category)
+        private fun onSelectFilter(filter: RecipeListFilter) {
+            dispatch(Msg.FilterSelected(filter))
+            observeRecipes(filter)
         }
 
         private fun onRetrySeed() {
             scope.launch {
-                seedAndObserveRecipes(category = state().selectedCategory)
+                seedAndObserveRecipes(filter = state().selectedFilter)
             }
         }
 
@@ -157,6 +161,10 @@ class HomeStoreFactory(
 
         private fun onOpenRecipe(recipeId: Long) {
             publish(HomeStore.Label.OpenRecipe(recipeId))
+        }
+
+        private fun onCreateRecipe() {
+            publish(HomeStore.Label.OpenCreateRecipe)
         }
     }
 
@@ -182,7 +190,7 @@ class HomeStoreFactory(
                         recipesError = msg.message,
                         recipes = emptyList(),
                     )
-                is Msg.CategorySelected -> copy(selectedCategory = msg.category)
+                is Msg.FilterSelected -> copy(selectedFilter = msg.filter)
             }
     }
 }

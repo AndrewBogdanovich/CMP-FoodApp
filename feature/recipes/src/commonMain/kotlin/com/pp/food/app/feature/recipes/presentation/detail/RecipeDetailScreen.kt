@@ -10,9 +10,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +34,7 @@ import com.pp.food.app.ui.components.NutritionPill
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
+import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -35,6 +43,7 @@ import org.koin.core.parameter.parametersOf
 fun RecipeDetailScreen(
     recipeId: Long,
     onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
     viewModel: RecipeDetailViewModel = koinViewModel { parametersOf(recipeId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -42,6 +51,41 @@ fun RecipeDetailScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val isUser = state.detail?.recipe?.isUser == true
+
+    LaunchedEffect(viewModel) {
+        viewModel.labels.collectLatest { label ->
+            when (label) {
+                is RecipeDetailStore.Label.OpenEdit -> onEdit(label.recipeId)
+                RecipeDetailStore.Label.Deleted -> onBack()
+            }
+        }
+    }
+
+    if (state.showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = {
+                viewModel.onIntent(RecipeDetailStore.Intent.CancelDelete)
+            },
+            title = { Text("Удалить рецепт?") },
+            text = { Text("Рецепт будет удалён без возможности восстановления.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.onIntent(RecipeDetailStore.Intent.ConfirmDelete) },
+                    enabled = !state.isDeleting,
+                ) {
+                    Text("Удалить")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { viewModel.onIntent(RecipeDetailStore.Intent.CancelDelete) },
+                ) {
+                    Text("Отмена")
+                }
+            },
+        )
+    }
 
     FoodScaffold(
         nestedScrollConnection = scrollBehavior.nestedScrollConnection,
@@ -51,6 +95,28 @@ fun RecipeDetailScreen(
                 navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                 onNavigationClick = onBack,
                 scrollBehavior = scrollBehavior,
+                actions = {
+                    if (isUser) {
+                        IconButton(
+                            onClick = { viewModel.onIntent(RecipeDetailStore.Intent.Edit) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Edit,
+                                contentDescription = "Редактировать",
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                viewModel.onIntent(RecipeDetailStore.Intent.RequestDelete)
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = "Удалить",
+                            )
+                        }
+                    }
+                },
             )
         },
     ) { innerPadding ->
@@ -75,11 +141,30 @@ fun RecipeDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {
                     item {
-                        NutritionPill(text = formatNutrition(detail.recipe.nutrition))
+                        Text(
+                            text = detail.recipe.category,
+                            style = FoodTypography.labelMedium,
+                            color = colors.tertiary,
+                        )
+                    }
+                    val description = detail.recipe.description
+                    if (!description.isNullOrBlank()) {
+                        item {
+                            Text(
+                                text = description,
+                                style = FoodTypography.bodyLarge,
+                                color = colors.onSurface,
+                            )
+                        }
+                    }
+                    if (!detail.recipe.isUser) {
+                        item {
+                            NutritionPill(text = formatNutrition(detail.recipe.nutrition))
+                        }
                     }
                     item {
                         Text(
-                            text = "Ингредиенты",
+                            text = if (detail.recipe.isUser) "Продукты" else "Ингредиенты",
                             style = FoodTypography.titleLarge,
                             color = colors.primary,
                         )
@@ -106,10 +191,20 @@ fun RecipeDetailScreen(
 
 @Composable
 private fun IngredientRow(ingredient: RecipeIngredient) {
+    val colors = FoodTheme.colors
+    val label = if (ingredient.productUnavailable) {
+        "• ${ingredient.text} (нет в справочнике)"
+    } else {
+        "• ${ingredient.text}"
+    }
     Text(
-        text = "• ${ingredient.text}",
+        text = label,
         style = FoodTypography.bodyLarge,
-        color = FoodTheme.colors.onSurface,
+        color = if (ingredient.productUnavailable) {
+            colors.onSurfaceVariant
+        } else {
+            colors.onSurface
+        },
         modifier = Modifier.fillMaxWidth(),
     )
 }
