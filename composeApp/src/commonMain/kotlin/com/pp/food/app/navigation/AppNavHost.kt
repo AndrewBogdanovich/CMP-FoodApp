@@ -32,9 +32,12 @@ import com.pp.food.app.domain.catalog.RetailPlaceSlug
 import com.pp.food.app.feature.addresses.presentation.list.AddressListScreen
 import com.pp.food.app.feature.addresses.presentation.picker.AddressPickerScreen
 import com.pp.food.app.feature.catalog.presentation.home.CatalogHomeScreen
+import com.pp.food.app.feature.catalog.presentation.products.ProductCatalogScreen
+import com.pp.food.app.feature.catalog.presentation.products.ProductDetailScreen
 import com.pp.food.app.feature.catalog.presentation.store.StoreCatalogScreen
 import com.pp.food.app.feature.home.presentation.HomeScreen
 import com.pp.food.app.feature.recipes.presentation.detail.RecipeDetailScreen
+import com.pp.food.app.feature.recipes.presentation.editor.RecipeEditorScreen
 import com.pp.food.app.feature.settings.presentation.SettingsScreen
 import com.pp.food.app.ui.components.FoodNavItem
 import com.pp.food.app.ui.components.FoodNavigationBar
@@ -55,9 +58,14 @@ private enum class RootTab(
 object Routes {
     const val RECIPES = "recipes"
     const val RECIPE_DETAIL = "recipeDetail/{recipeId}"
+    const val RECIPE_CREATE = "recipeCreate"
+    const val RECIPE_EDIT = "recipeEdit/{recipeId}"
 
     const val CATALOG = "catalog"
     const val STORE_CATALOG = "catalog/{slug}"
+    const val PRODUCT_CATALOG = "catalog/products"
+    const val CATALOG_PRODUCT_DETAIL = "catalog/products/{productId}"
+    const val PRODUCT_DETAIL = "product/{productId}"
 
     const val ADDRESS_LIST = "addressList"
     const val ADDRESS_PICKER = "addressPicker"
@@ -67,6 +75,12 @@ object Routes {
     fun storeCatalog(slug: RetailPlaceSlug): String = "catalog/${slug.value}"
 
     fun recipeDetail(recipeId: Long): String = "recipeDetail/$recipeId"
+
+    fun recipeEdit(recipeId: Long): String = "recipeEdit/$recipeId"
+
+    fun catalogProductDetail(productId: Long): String = "catalog/products/$productId"
+
+    fun productDetail(productId: Long): String = "product/$productId"
 }
 
 @Composable
@@ -125,6 +139,9 @@ private fun HomeTabNavHost(navController: NavHostController) {
                 onOpenRecipe = { recipeId ->
                     navController.navigate(Routes.recipeDetail(recipeId))
                 },
+                onCreateRecipe = {
+                    navController.navigate(Routes.RECIPE_CREATE)
+                },
             )
         }
         composable(
@@ -141,6 +158,65 @@ private fun HomeTabNavHost(navController: NavHostController) {
             } else {
                 RecipeDetailScreen(
                     recipeId = recipeId,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id ->
+                        navController.navigate(Routes.recipeEdit(id))
+                    },
+                )
+            }
+        }
+        composable(Routes.RECIPE_CREATE) {
+            RecipeEditorScreen(
+                recipeId = null,
+                onBack = { navController.popBackStack() },
+                onSaved = { recipeId ->
+                    navController.popBackStack()
+                    navController.navigate(Routes.recipeDetail(recipeId))
+                },
+                onOpenProductDetail = { productId ->
+                    navController.navigate(Routes.productDetail(productId))
+                },
+            )
+        }
+        composable(
+            route = Routes.RECIPE_EDIT,
+            arguments = listOf(
+                navArgument("recipeId") { type = NavType.LongType },
+            ),
+        ) { entry ->
+            val recipeId = entry.arguments?.read { getLongOrNull("recipeId") }
+            if (recipeId == null) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            } else {
+                RecipeEditorScreen(
+                    recipeId = recipeId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { id ->
+                        navController.popBackStack(Routes.RECIPES, inclusive = false)
+                        navController.navigate(Routes.recipeDetail(id))
+                    },
+                    onOpenProductDetail = { productId ->
+                        navController.navigate(Routes.productDetail(productId))
+                    },
+                )
+            }
+        }
+        composable(
+            route = Routes.PRODUCT_DETAIL,
+            arguments = listOf(
+                navArgument("productId") { type = NavType.LongType },
+            ),
+        ) { entry ->
+            val productId = entry.arguments?.read { getLongOrNull("productId") }
+            if (productId == null) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            } else {
+                ProductDetailScreen(
+                    productId = productId,
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -159,7 +235,36 @@ private fun CatalogTabNavHost(navController: NavHostController) {
                 onOpenStore = { slug ->
                     navController.navigate(Routes.storeCatalog(slug))
                 },
+                onOpenProductCatalog = {
+                    navController.navigate(Routes.PRODUCT_CATALOG)
+                },
             )
+        }
+        composable(Routes.PRODUCT_CATALOG) {
+            ProductCatalogScreen(
+                onBack = { navController.popBackStack() },
+                onOpenProduct = { productId ->
+                    navController.navigate(Routes.catalogProductDetail(productId))
+                },
+            )
+        }
+        composable(
+            route = Routes.CATALOG_PRODUCT_DETAIL,
+            arguments = listOf(
+                navArgument("productId") { type = NavType.LongType },
+            ),
+        ) { entry ->
+            val productId = entry.arguments?.read { getLongOrNull("productId") }
+            if (productId == null) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            } else {
+                ProductDetailScreen(
+                    productId = productId,
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
         composable(
             route = Routes.STORE_CATALOG,
