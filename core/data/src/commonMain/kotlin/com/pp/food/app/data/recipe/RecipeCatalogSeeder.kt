@@ -24,7 +24,7 @@ class RecipeCatalogSeeder(
             database.transaction {
                 val seedKeys = catalog.recipes.map { it.sourceKey }.toSet()
                 val existingKeys = database.recipeQueries
-                    .selectAllSourceKeys()
+                    .selectAllCatalogSourceKeys()
                     .executeAsList()
                     .toSet()
 
@@ -59,6 +59,8 @@ class RecipeCatalogSeeder(
                 source_key = seed.sourceKey,
                 title = seed.title,
                 category = seed.category,
+                description = null,
+                is_user = 0,
                 kcal = seed.kcal,
                 protein = seed.protein,
                 fat = seed.fat,
@@ -66,10 +68,15 @@ class RecipeCatalogSeeder(
                 source_page = seed.sourcePage?.toLong(),
             )
             database.recipeQueries.selectBySourceKey(seed.sourceKey).executeAsOne().id
+        } else if (existing.is_user != 0L) {
+            // Never overwrite personal recipes that somehow share a key.
+            return
         } else {
             database.recipeQueries.updateRecipeBySourceKey(
                 title = seed.title,
                 category = seed.category,
+                description = null,
+                is_user = 0,
                 kcal = seed.kcal,
                 protein = seed.protein,
                 fat = seed.fat,
@@ -86,6 +93,7 @@ class RecipeCatalogSeeder(
                 recipe_id = recipeId,
                 position = index.toLong(),
                 text = text,
+                product_id = null,
             )
         }
 

@@ -1,0 +1,11 @@
+{
+  "description": "Oblast centers of Belarus only. v1 SSR client uses the default session; place ids are still recorded for future address-session adapters.",
+  "places": [
+    {"id": "minsk", "city": "Минск", "address": "пр. Независимости 1, Минск", "lat": 53.9085, "lon": 27.5747},
+    {"id": "brest", "city": "Брест", "address": "ул. Московская 202, Брест", "lat": 52.0970, "lon": 23.7340},
+    {"id": "vitebsk", "city": "Витебск", "address": "пр. Московский 33, Витебск", "lat": 55.1840, "lon": 30.2020},
+    {"id": "grodno", "city": "Гродно", "address": "ул. Советская 18, Гродно", "lat": 53.6770, "lon": 23.8290},
+    {"id": "gomel", "city": "Гомель", "address": "ул. Советская 31, Гомель", "lat": 52.4340, "lon": 30.9750},
+    {"id": "mogilev", "city": "Могилёв", "address": "ул. Ленинская 45, Могилёв", "lat": 53.9000, "lon": 30.3310}
+  ]
+}

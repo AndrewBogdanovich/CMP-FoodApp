@@ -14,6 +14,8 @@ internal fun RecipeRow.toDomain(): Recipe =
         sourceKey = source_key,
         title = title,
         category = category,
+        description = description,
+        isUser = is_user != 0L,
         nutrition = RecipeNutrition(
             kcal = kcal,
             protein = protein,
@@ -23,12 +25,16 @@ internal fun RecipeRow.toDomain(): Recipe =
         sourcePage = source_page?.toInt(),
     )
 
-internal fun IngredientRow.toDomain(): RecipeIngredient =
+internal fun IngredientRow.toDomain(
+    productUnavailable: Boolean = false,
+): RecipeIngredient =
     RecipeIngredient(
         id = id,
         recipeId = recipe_id,
         position = position.toInt(),
         text = text,
+        productId = product_id,
+        productUnavailable = productUnavailable,
     )
 
 internal fun StepRow.toDomain(): RecipeStep =

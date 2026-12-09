@@ -5,6 +5,8 @@ data class Recipe(
     val sourceKey: String,
     val title: String,
     val category: String,
+    val description: String? = null,
+    val isUser: Boolean = false,
     val nutrition: RecipeNutrition,
     val sourcePage: Int?,
 )

@@ -1,0 +1,7 @@
+ALTER TABLE product ADD COLUMN brand TEXT;
+ALTER TABLE product ADD COLUMN kcal TEXT;
+ALTER TABLE product ADD COLUMN protein_g TEXT;
+ALTER TABLE product ADD COLUMN fat_g TEXT;
+ALTER TABLE product ADD COLUMN carbs_g TEXT;
+ALTER TABLE product ADD COLUMN net_weight_g TEXT;
+ALTER TABLE product ADD COLUMN pack_text TEXT;

@@ -3,6 +3,8 @@ CREATE TABLE recipe (
   source_key TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
   category TEXT NOT NULL,
+  description TEXT,
+  is_user INTEGER NOT NULL DEFAULT 0,
   kcal REAL,
   protein REAL,
   fat REAL,
@@ -19,6 +21,12 @@ selectByCategory:
 SELECT *
 FROM recipe
 WHERE category = :category
+ORDER BY category ASC, title ASC, id ASC;
+
+selectUserRecipes:
+SELECT *
+FROM recipe
+WHERE is_user = 1
 ORDER BY category ASC, title ASC, id ASC;
 
 selectDistinctCategories:
@@ -39,19 +47,22 @@ FROM recipe
 WHERE source_key = :source_key
 LIMIT 1;
 
-selectAllSourceKeys:
+selectAllCatalogSourceKeys:
 SELECT source_key
-FROM recipe;
+FROM recipe
+WHERE is_user = 0;
 
 insertRecipe:
 INSERT INTO recipe(
-  source_key, title, category, kcal, protein, fat, carbs, source_page
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+  source_key, title, category, description, is_user, kcal, protein, fat, carbs, source_page
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateRecipeBySourceKey:
 UPDATE recipe SET
   title = ?,
   category = ?,
+  description = ?,
+  is_user = ?,
   kcal = ?,
   protein = ?,
   fat = ?,
@@ -59,5 +70,15 @@ UPDATE recipe SET
   source_page = ?
 WHERE source_key = ?;
 
+updatePersonalRecipeById:
+UPDATE recipe SET
+  title = ?,
+  category = ?,
+  description = ?
+WHERE id = ? AND is_user = 1;
+
 deleteBySourceKey:
-DELETE FROM recipe WHERE source_key = ?;
+DELETE FROM recipe WHERE source_key = ? AND is_user = 0;
+
+deletePersonalById:
+DELETE FROM recipe WHERE id = ? AND is_user = 1;

@@ -1,0 +1,29 @@
+{
+  "description": "Top-level e-dostavka category IDs treated as food/grocery for default sync. Non-food roots are skipped unless --categories all.",
+  "include_root_ids": [
+    5138,
+    5194,
+    5329,
+    4974,
+    5131,
+    5185,
+    5258,
+    5150,
+    5309,
+    5034,
+    5199,
+    5091,
+    5160,
+    4996,
+    5045
+  ],
+  "exclude_root_ids": [
+    5826,
+    5215,
+    4951,
+    5275,
+    5005,
+    5994,
+    6486
+  ]
+}

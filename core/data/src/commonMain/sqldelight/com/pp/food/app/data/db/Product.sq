@@ -1,0 +1,80 @@
+CREATE TABLE product (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  source_key TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  brand TEXT,
+  kcal TEXT,
+  protein_g TEXT,
+  fat_g TEXT,
+  carbs_g TEXT,
+  net_weight_g TEXT,
+  pack_text TEXT,
+  image_url TEXT
+);
+
+selectAllOrdered:
+SELECT *
+FROM product
+ORDER BY category ASC, name ASC, id ASC;
+
+selectByCategory:
+SELECT *
+FROM product
+WHERE category = :category
+ORDER BY category ASC, name ASC, id ASC;
+
+selectDistinctCategories:
+SELECT DISTINCT category
+FROM product
+WHERE category != ''
+ORDER BY category ASC;
+
+selectById:
+SELECT *
+FROM product
+WHERE id = :id
+LIMIT 1;
+
+selectBySourceKey:
+SELECT *
+FROM product
+WHERE source_key = :source_key
+LIMIT 1;
+
+selectAllSourceKeys:
+SELECT source_key
+FROM product;
+
+insertProduct:
+INSERT INTO product(
+  source_key,
+  name,
+  category,
+  brand,
+  kcal,
+  protein_g,
+  fat_g,
+  carbs_g,
+  net_weight_g,
+  pack_text,
+  image_url
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateProductBySourceKey:
+UPDATE product SET
+  name = ?,
+  category = ?,
+  brand = ?,
+  kcal = ?,
+  protein_g = ?,
+  fat_g = ?,
+  carbs_g = ?,
+  net_weight_g = ?,
+  pack_text = ?,
+  image_url = ?
+WHERE source_key = ?;
+
+deleteBySourceKey:
+DELETE FROM product WHERE source_key = ?;
