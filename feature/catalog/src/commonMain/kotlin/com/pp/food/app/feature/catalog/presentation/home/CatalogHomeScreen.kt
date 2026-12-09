@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,16 +47,19 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun CatalogHomeScreen(
     onOpenStore: (RetailPlaceSlug) -> Unit,
+    onOpenProductCatalog: () -> Unit,
     viewModel: CatalogHomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val spacing = FoodTheme.spacing
+    val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
 
     LaunchedEffect(viewModel) {
         viewModel.labels.collectLatest { label ->
             when (label) {
                 is CatalogHomeStore.Label.OpenStore -> onOpenStore(label.slug)
+                CatalogHomeStore.Label.OpenProductCatalog -> onOpenProductCatalog()
             }
         }
     }
@@ -69,26 +73,73 @@ fun CatalogHomeScreen(
             )
         },
     ) { innerPadding ->
-        if (state.cards.isEmpty()) {
-            FoodEmptyState(
-                title = "Нет магазинов",
-                message = "Список магазинов пока пуст",
-                icon = Icons.Outlined.Storefront,
-                modifier = Modifier.padding(innerPadding),
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(
-                    start = spacing.lg,
-                    end = spacing.lg,
-                    top = spacing.md,
-                    bottom = spacing.xl,
-                ),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(
+                start = spacing.lg,
+                end = spacing.lg,
+                top = spacing.md,
+                bottom = spacing.xl,
+            ),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            item {
+                FoodCard(
+                    accentColor = colors.primary,
+                    onClick = {
+                        viewModel.onIntent(CatalogHomeStore.Intent.OpenProductCatalog)
+                    },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(spacing.thumb)
+                                .clip(FoodTheme.shapes.sm)
+                                .background(colors.primaryMuted),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Inventory2,
+                                contentDescription = null,
+                                tint = colors.onPrimaryMuted,
+                            )
+                        }
+                        Spacer(Modifier.width(spacing.md))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Продукты",
+                                style = FoodTypography.titleLarge,
+                                color = colors.onSurface,
+                            )
+                            Spacer(Modifier.height(spacing.xs))
+                            Text(
+                                text = "Справочник для рецептов",
+                                style = FoodTypography.bodyMedium,
+                                color = colors.primary,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = colors.primary,
+                        )
+                    }
+                }
+            }
+            if (state.cards.isEmpty()) {
+                item {
+                    FoodEmptyState(
+                        title = "Нет магазинов",
+                        message = "Список магазинов пока пуст",
+                        icon = Icons.Outlined.Storefront,
+                    )
+                }
+            } else {
                 items(
                     items = state.cards,
                     key = { it.slug.value },

@@ -11,6 +11,7 @@ interface CatalogHomeStore :
     Store<CatalogHomeStore.Intent, CatalogHomeStore.State, CatalogHomeStore.Label> {
     sealed interface Intent {
         data class OpenStore(val slug: RetailPlaceSlug) : Intent
+        data object OpenProductCatalog : Intent
     }
 
     data class State(
@@ -19,6 +20,7 @@ interface CatalogHomeStore :
 
     sealed interface Label {
         data class OpenStore(val slug: RetailPlaceSlug) : Label
+        data object OpenProductCatalog : Label
     }
 }
 
@@ -48,11 +50,16 @@ class CatalogHomeStoreFactory(
         override fun executeIntent(intent: CatalogHomeStore.Intent) {
             when (intent) {
                 is CatalogHomeStore.Intent.OpenStore -> onOpenStore(intent.slug)
+                CatalogHomeStore.Intent.OpenProductCatalog -> onOpenProductCatalog()
             }
         }
 
         private fun onOpenStore(slug: RetailPlaceSlug) {
             publish(CatalogHomeStore.Label.OpenStore(slug))
+        }
+
+        private fun onOpenProductCatalog() {
+            publish(CatalogHomeStore.Label.OpenProductCatalog)
         }
     }
 
