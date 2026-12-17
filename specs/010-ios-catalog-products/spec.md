@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Plane**: FOODA-12
+**GitHub**: #5
 
 **Input**: User description: "Specify FOODA-12 (ios-catalog-products) for the Food App. On iOS, opening the product catalog from Catalog → «Продукты» («Справочник для рецептов») must show the existing product list and leave it on screen. Back returns to the Catalog home. An empty list still opens the screen and shows the empty state. v1 does not change store cards, store catalogs, product detail, the recipe product picker, product data, or Android unless that same entry fails there. No new persistence. Success is: on iOS, the products screen is visible after the tap and can be opened again after leaving and returning to Catalog."
 

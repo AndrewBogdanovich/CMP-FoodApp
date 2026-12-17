@@ -12,9 +12,9 @@ description: >-
 Turn a rough idea into structured intake ready for `/speckit-specify`.
 Do **not** write code or create `spec.md` here unless the user explicitly asks.
 
-## Plane
+## GitHub
 
-This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md`: resolve or create the FoodApp item, store `plane_identifier` in `.specify/feature.json`, and comment this step on that item. `tasks.md` does not replace the Plane item.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. `tasks.md` does not replace the issue.
 
 ## Inputs
 

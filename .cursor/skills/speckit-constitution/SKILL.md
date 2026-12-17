@@ -17,9 +17,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
-## Plane
+## GitHub
 
-Keep the **Plane** section in `.specify/memory/constitution.md` unless the user explicitly removes it. Before rewriting, resolve or create the FoodApp work item from that section and comment this step on it. This command still writes only the constitution file.
+Keep the **GitHub** section in `.specify/memory/constitution.md` unless the user explicitly removes it. Before rewriting, resolve or create the FoodApp issue from that section and comment this step on it. This command still writes only the constitution file.
 
 ## Scope Guard
 

@@ -10,9 +10,9 @@ description: >-
 
 Read-only review unless the user asks to fix findings.
 
-## Plane
+## GitHub
 
-This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md` for resolution and the verdict comment. A missing Plane item is a critical finding. Do not edit the repo unless the user asks to fix findings. Move the item to Done only when the verdict is Approve and implement has finished.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md` for resolution and the verdict comment. A missing issue is a critical finding. Do not edit the repo unless the user asks to fix findings. Move the issue to Done and close it only when the verdict is Approve and implement has finished.
 
 ## Resolve feature context
 
@@ -28,7 +28,7 @@ This command runs only after the feature has a Plane work item. Follow **Plane**
 ## Review dimensions
 
 ### A. Spec quality
-- Plane work item present (`FOODA-N` in the spec header or `.specify/feature.json`)?
+- GitHub issue present (`#N` in the spec header or `.specify/feature.json`)?
 - Goals / non-goals clear?
 - Acceptance criteria testable?
 - Ambiguities left open?

@@ -47,9 +47,9 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
-## Plane
+## GitHub
 
-This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md`: resolve or create the FoodApp item, store `plane_identifier` in `.specify/feature.json`, and comment this step on that item. `tasks.md` does not replace the Plane item.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. `tasks.md` does not replace the issue.
 
 ## Pre-Execution Checks
 

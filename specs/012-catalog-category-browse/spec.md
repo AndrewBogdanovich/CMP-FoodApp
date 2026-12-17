@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Plane**: FOODA-14
+**GitHub**: #7
 
 **Input**: User description: "Specify catalog-category-browse for Food App, Plane FOODA-14, directory specs/012-catalog-category-browse. The Catalog tab opens on a card for every existing product category, showing the category name and no new artwork. Below the cards, each category is a section: the name, an action «Все», and one horizontal row of the first 10 products in the current category order. A card and «Все» open the same grid of every product in that category. A product in the row or the grid opens the existing product detail, and back returns to the opener. The catalog root and the category grid both have search. A non-empty root query replaces the browse layout with a grid of matches from all categories; clearing it restores the cards and rows. Grid search filters only that category. Empty results say «Ничего не найдено». Keep chain marks, the address prompt, and the Address-tab switch on preview rows, grid items, and detail. No address still allows browse and search and never shows a chain as available. Android and iOS. Do not add categories, category photos, prices, a cart, a store feed, a selected store, or marks on the recipe picker."
 

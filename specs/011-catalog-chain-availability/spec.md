@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Plane**: FOODA-13
+**GitHub**: #6
 
 **Input**: User description: "Specify FOODA-13 (catalog-chain-availability) for the Food App. Opening the Catalog tab must land directly on the existing product reference list (search, categories, product detail). Do not show a catalog home of store cards, and do not load a separate product feed per store. For the active delivery address, each product shows availability in Евроопт and Евроопт Супер side by side. The user does not pick a store first. Changing the address refreshes those marks only; the list stays the reference catalog. With no address, the list still opens, availability is not shown as in-stock, and the user can go set an address. If availability cannot be determined, show unknown, never a false in-stock mark. A failed check keeps the products on screen and offers retry. A product in neither chain, or only one chain, still appears. Remove the catalog home and per-store product lists, and do not keep behavior that exists only for that path. Android and iOS. Out of scope: new chains, prices, cart, recipe product picker changes, and redesigning meal-plan ordering or the selected-store check. This screen does not persist a selected store."
 
