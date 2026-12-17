@@ -31,10 +31,21 @@ One issue comment for one saved status change. Step comments that have no `Statu
 | Since start | Whole minutes from the start `At`, or `0m` when work has not started |
 | Branch | The task branch name, or `none` |
 | Pull request | On the Done comment only, the URL of the merged pull request |
+| Status table | On the Done comment after a successful merge only. Rows are derived Status stays. Absent on every other comment |
 
 The start of work is the earliest `At` on a timing comment whose status line ends with `→ In Progress`. A later entry into In Progress adds a comment and does not replace that `At`.
 
 Duration text is `0m`, `<minutes>m` when under 60, or `<hours>h <minutes>m`.
+
+## Status stay
+
+Derived when the Done comment is written. Not stored on its own, and not written back into older comments.
+
+| Field | Rule |
+| --- | --- |
+| Status | A board status that a timing comment entered (`to`). English board name. A status never entered is absent |
+| Minutes | Whole minutes from that comment’s `At` until the next timing comment’s `At`, summed when the same status is entered again. The status the comment being written is entering has no closed stay and is absent. A status that appears only as `from` on the first timing comment has no entry `At` and is absent |
+| Order | The earliest entry `At` for that status. Rows follow this order. The last row is the total, label `Итого`, and it equals the sum of `Minutes` |
 
 ## Task branch
 
@@ -58,7 +69,8 @@ The integration line. Task branches are taken from it and merged into it. It is 
 | Backlog | In Progress | Implement begins, before product edits | Timing comment. This `At` is the start |
 | In Progress | In Progress | A step saves no change | No timing comment |
 | any open status | In Progress | Work resumes | New timing comment. Since start still uses the first In Progress `At` |
-| In Progress | Done | Approve review, after the pull request has merged | Close as completed. Timing comment with the pull request URL |
+| In Progress | Done | Approve review, after the pull request has merged | Close as completed. Timing comment with the pull request URL and the status table |
+| Done | Backlog | The same issue is taken up again | Reopen the issue. Timing comment. Since start still uses the first In Progress `At` |
 | any | Cancelled | The feature is cancelled | Close as not planned. Timing comment. No merge |
 | In Progress | In Progress | Review verdict is not Approve, or the merge is not clean | No Done, no merge, no force |
 

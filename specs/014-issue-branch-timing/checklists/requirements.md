@@ -33,4 +33,4 @@
 
 - Validated 2026-12-17 against `specs/014-issue-branch-timing/spec.md`. No failing items. No [NEEDS CLARIFICATION] markers.
 - Branch, dev, main, pull request, and the board statuses are the subject of the request, not an implementation choice. The spec does not name languages, frameworks, command-line tools, or file paths.
-- FR-001 through FR-010 and FR-021 are covered by User Story 1, including scenario 11. FR-011 through FR-016 and FR-020 are covered by User Story 2. FR-017 and FR-018 are covered by User Story 3. FR-019 is covered by the edge case for an unreachable board.
+- FR-001 through FR-010 and FR-021 are covered by User Story 1, including scenario 11. FR-011 through FR-016 and FR-020 are covered by User Story 2. FR-017 and FR-018 are covered by User Story 3. FR-019 is covered by the edge case for an unreachable board. FR-007 and FR-022 are covered by User Story 4. Revalidated 2026-12-17 for the merge-time status table. No failing items. No [NEEDS CLARIFICATION] markers. The Russian headings are the words the reader sees, not a tool or file choice.
