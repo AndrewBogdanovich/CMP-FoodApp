@@ -1,5 +1,6 @@
 package com.pp.food.app.feature.home.presentation
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -53,6 +55,8 @@ fun HomeScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val listState = rememberLazyListState()
+    val chipsScrollState = rememberScrollState()
 
     LaunchedEffect(viewModel) {
         viewModel.labels.collectLatest { label ->
@@ -98,6 +102,7 @@ fun HomeScreen(
             }
             else -> {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
@@ -113,6 +118,7 @@ fun HomeScreen(
                         CategoryChipsRow(
                             categories = state.categories,
                             selectedFilter = state.selectedFilter,
+                            scrollState = chipsScrollState,
                             onSelect = { filter ->
                                 viewModel.onIntent(HomeStore.Intent.SelectFilter(filter))
                             },
@@ -152,6 +158,7 @@ fun HomeScreen(
 private fun CategoryChipsRow(
     categories: List<String>,
     selectedFilter: RecipeListFilter,
+    scrollState: ScrollState,
     onSelect: (RecipeListFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -159,7 +166,7 @@ private fun CategoryChipsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+            .horizontalScroll(scrollState),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

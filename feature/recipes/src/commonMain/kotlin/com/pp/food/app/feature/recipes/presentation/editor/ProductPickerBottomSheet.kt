@@ -2,6 +2,7 @@ package com.pp.food.app.feature.recipes.presentation.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
@@ -55,6 +56,8 @@ import com.pp.food.app.ui.theme.FoodTypography
 @Composable
 fun ProductPickerBottomSheet(
     state: RecipeEditorStore.State,
+    listState: LazyListState,
+    chipsScrollState: ScrollState,
     onIntent: (RecipeEditorStore.Intent) -> Unit,
     onOpenProductDetail: (Long) -> Unit,
 ) {
@@ -102,7 +105,7 @@ fun ProductPickerBottomSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                    .horizontalScroll(chipsScrollState),
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -162,6 +165,7 @@ fun ProductPickerBottomSheet(
                 }
                 else -> {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = spacing.xxl * 12),

@@ -34,6 +34,7 @@ fun SettingsScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val scrollState = rememberScrollState()
 
     FoodScaffold(
         nestedScrollConnection = scrollBehavior.nestedScrollConnection,
@@ -48,7 +49,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {

@@ -34,6 +34,10 @@ Follow `.specify/memory/constitution.md` and existing modules. Prefer matching
 8. Screen chrome via `:core:ui`: `FoodScaffold` + `FoodTopAppBar`; if content scrolls,
    wire `rememberFoodAppBarScrollBehavior()` → scaffold `nestedScrollConnection` +
    AppBar `scrollBehavior` (see `.cursor/rules/design-system.mdc`, `docs/design-system.md`)
+9. Scroll restore: a scrolling screen keeps its `rememberLazyListState` /
+   `rememberLazyGridState` / `rememberScrollState` (and each nested row) for as long as
+   its back-stack entry exists. Do not scroll to the start on entry. Do not store the
+   index in DataStore, domain, or a Store. The top bar stays `rememberFoodAppBarScrollBehavior`
 
 ## Layer rules
 
@@ -94,6 +98,10 @@ over new expect/actual when both platforms can share an abstraction.
   `rememberFoodAppBarScrollBehavior()` +
   `FoodScaffold(nestedScrollConnection = …)` +
   `FoodTopAppBar(scrollBehavior = …)`
+- A scrolling screen keeps its `rememberLazyListState` / `rememberLazyGridState` /
+  `rememberScrollState` (and each nested row) for as long as its back-stack entry exists.
+  Do not scroll to the start on entry. Do not store the index in DataStore, domain, or a
+  Store. The top bar stays `rememberFoodAppBarScrollBehavior`
 - Exception: no vertical scroll (e.g. map-first AddressPicker)
 
 ## Anti-patterns

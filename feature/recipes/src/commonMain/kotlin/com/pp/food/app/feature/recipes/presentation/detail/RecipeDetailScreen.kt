@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -51,6 +52,7 @@ fun RecipeDetailScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val listState = rememberLazyListState()
     val isUser = state.detail?.recipe?.isUser == true
 
     LaunchedEffect(viewModel) {
@@ -134,6 +136,7 @@ fun RecipeDetailScreen(
             state.detail != null -> {
                 val detail = state.detail!!
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),

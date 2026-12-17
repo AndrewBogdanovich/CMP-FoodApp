@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Inventory2
@@ -54,6 +56,7 @@ fun ProductDetailScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val listState = rememberLazyListState()
     val title = state.product?.name ?: "Продукт"
 
     LaunchedEffect(viewModel) {
@@ -103,6 +106,7 @@ fun ProductDetailScreen(
                         viewModel.onIntent(ProductDetailStore.Intent.SetAddress)
                     },
                     contentPadding = innerPadding,
+                    listState = listState,
                 )
             }
         }
@@ -116,12 +120,14 @@ private fun ProductDetailContent(
     addressRequired: Boolean,
     onSetAddress: () -> Unit,
     contentPadding: PaddingValues,
+    listState: LazyListState,
 ) {
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val context = LocalPlatformContext.current
     val imageRequest = productDetailImageRequest(context, product.imageUrl)
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding),

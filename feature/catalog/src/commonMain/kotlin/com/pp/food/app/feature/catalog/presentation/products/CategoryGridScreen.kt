@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.SearchOff
@@ -42,6 +43,7 @@ fun CategoryGridScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val spacing = FoodTheme.spacing
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val gridState = rememberLazyGridState()
     val pending = state.query != state.appliedQuery
     val showLoading = state.error == null && (state.isLoading || pending)
 
@@ -101,6 +103,7 @@ fun CategoryGridScreen(
                     else -> {
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(minSize = CatalogGridMinSize),
+                            state = gridState,
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(spacing.sm),
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),

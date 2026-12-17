@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -63,6 +64,10 @@ fun RecipeEditorScreen(
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
+    val listState = rememberLazyListState()
+    val categoryScrollState = rememberScrollState()
+    val pickerListState = rememberLazyListState()
+    val pickerChipsScrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val title = if (recipeId == null) "Новый рецепт" else "Редактирование"
@@ -86,6 +91,8 @@ fun RecipeEditorScreen(
     if (state.pickerVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
         ProductPickerBottomSheet(
             state = state,
+            listState = pickerListState,
+            chipsScrollState = pickerChipsScrollState,
             onIntent = viewModel::onIntent,
             onOpenProductDetail = onOpenProductDetail,
         )
@@ -118,6 +125,7 @@ fun RecipeEditorScreen(
             }
             else -> {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
@@ -160,7 +168,7 @@ fun RecipeEditorScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
+                                .horizontalScroll(categoryScrollState),
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

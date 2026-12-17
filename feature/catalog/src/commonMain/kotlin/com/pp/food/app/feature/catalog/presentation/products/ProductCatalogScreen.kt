@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -25,6 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,8 +81,13 @@ fun ProductCatalogScreen(
             }
         }
     }
+    var seenBrowsing by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(browsing) {
-        gridState.scrollToItem(0)
+        val previous = seenBrowsing
+        seenBrowsing = browsing
+        if (previous != null && previous != browsing) {
+            gridState.scrollToItem(0)
+        }
     }
 
     FoodScaffold(
@@ -167,6 +177,7 @@ fun ProductCatalogScreen(
                                         span = { GridItemSpan(maxLineSpan) },
                                     ) {
                                         CategoryPreviewRow(
+                                            category = category,
                                             products = previews[category]?.products.orEmpty(),
                                             onOpenProduct = { productId ->
                                                 viewModel.onIntent(
@@ -256,11 +267,16 @@ private fun CategorySectionHeader(
 
 @Composable
 private fun CategoryPreviewRow(
+    category: String,
     products: List<Product>,
     onOpenProduct: (Long) -> Unit,
 ) {
     val spacing = FoodTheme.spacing
+    val rowState = rememberSaveable(category, saver = LazyListState.Saver) {
+        LazyListState()
+    }
     LazyRow(
+        state = rowState,
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         contentPadding = PaddingValues(bottom = spacing.xs),
     ) {

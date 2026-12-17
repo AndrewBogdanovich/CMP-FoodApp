@@ -34,6 +34,8 @@ scrolling down and restore it on scroll up (`enterAlways`).
 **Skip** only when there is no meaningful vertical list/scroll (map-first picker, pure empty/loading).  
 Do not hand-roll collapse — use the helpers in `:core:ui`.
 
+A scrolling screen keeps its `rememberLazyListState` / `rememberLazyGridState` / `rememberScrollState` (and each nested row) for as long as its back-stack entry exists. Do not scroll to the start on entry. Do not store the index in DataStore, domain, or a Store. The top bar stays `rememberFoodAppBarScrollBehavior`.
+
 ```kotlin
 val scrollBehavior = rememberFoodAppBarScrollBehavior()
 FoodScaffold(

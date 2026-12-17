@@ -20,6 +20,7 @@ When adding or changing UI in this Food App (CMP):
    - Pass the same `scrollBehavior` to `FoodTopAppBar`.
    - Skip only when there is no meaningful vertical scroll (e.g. map-first AddressPicker, static empty/loading-only shells).
    - Do not invent a custom collapse animation — stay on the DS helpers above.
+   - A scrolling screen keeps its `rememberLazyListState` / `rememberLazyGridState` / `rememberScrollState` (and each nested row) for as long as its back-stack entry exists. Do not scroll to the start on entry. Do not store the index in DataStore, domain, or a Store. The top bar stays `rememberFoodAppBarScrollBehavior`.
 
 ```kotlin
 val scrollBehavior = rememberFoodAppBarScrollBehavior()
