@@ -145,7 +145,7 @@ Since start: <duration>
 Branch: <issue/<number>-<slug> or none>
 ```
 
-The Done comment adds `Pull request: <url>`.
+The Done comment after a successful merge adds `Pull request: <url>` and, in that same comment, a status table. A stay in a status starts at the `At` of the timing comment that entered it and ends at the `At` of the next timing comment. Sum stays that share a status into one row. Order rows by the earliest entry. Headings are `Статус` and `Время`. The last row is `Итого` and equals the sum of the rows, in the same duration text. Omit a status that was never entered, a status with no entry `At`, and the status this comment is entering. Do not add the table to any other comment, including a cancellation. Do not edit an older comment to add it.
 
 `At` is local time to the minute, with a colon in the offset. On macOS, `date +%Y-%m-%dT%H:%M%z` prints `+0300`; insert the colon. Durations are whole minutes: `0m`, `<n>m` under 60, or `<h>h <m>m`. A gap under one minute is `0m`. Since previous uses the latest earlier `At`, or `0m`. Since start uses the earliest `At` whose status line ends with `→ In Progress`, or `0m` when work has not started. A later entry into In Progress does not replace that start.
 
@@ -153,7 +153,7 @@ If the status command fails, stop. No timing comment, no product edit, and no cl
 
 Implement is on the task branch: set In Progress, write the timing comment, then edit the product. Do not push during implement.
 
-An Approve review pushes the issue branch, opens or reuses one pull request into `dev`, and merges with `gh pr merge --merge`. On success, set Done, close with `--reason completed`, and write the timing comment with the pull request URL. If the merge does not succeed, stop. Do not pass `--admin`, do not force-push, and do not set Done. Any other review verdict does not merge and leaves the issue In Progress.
+An Approve review pushes the issue branch, opens or reuses one pull request into `dev`, and merges with `gh pr merge --merge`. On success, set Done, close with `--reason completed`, and write the timing comment with the pull request URL and the status table. If the merge does not succeed, stop. Do not pass `--admin`, do not force-push, and do not set Done. Any other review verdict does not merge and leaves the issue In Progress.
 
 Cancel sets Cancelled, closes with `--reason "not planned"`, writes the timing comment, and does not merge.
 
@@ -169,4 +169,4 @@ Placing a new issue in Backlog after these rules are in force is `none → Backl
 - Amendments require updating this file with version bump and date
 - Runtime coding guidance: `.cursor/rules/` and `.cursor/skills/cmp-clean-architecture/`
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-17
+**Version**: 2.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-17

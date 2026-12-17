@@ -8,7 +8,7 @@
 
 **GitHub**: #9
 
-**Input**: User description: "Add issue-branch-timing to the Spec Kit pipeline for the FoodApp GitHub project. Each GitHub issue is implemented on one branch cut from dev, named issue/<number>-<short-slug>, created at the first Spec Kit step that writes files for that issue. Create dev once from current main if it is missing; daily integration targets dev, and existing main history stays where it is. Specify, plan, and tasks leave the issue in Backlog. Implement moves it to In Progress and is the moment work starts. Record every real Status change as an issue comment with the step name, the from-status and to-status, an ISO-8601 timestamp with offset, elapsed time since the previous mark, and elapsed time since the first transition to In Progress. Re-entering In Progress must not erase the original start. After an Approve review, open a pull request into dev, merge it, move the issue to Done, and close it as completed, with a final timing comment. Cancelled records time, closes the issue as not planned, and does not merge. Tiny typo and build fixes that skip an issue may commit directly to dev. Out of scope: per-checkbox timers, estimates, a separate time service, rewriting main, and changing the status set. The durable log is the GitHub issue comment thread."
+**Input**: User description: "Add issue-branch-timing to the Spec Kit pipeline for the FoodApp GitHub project. Each GitHub issue is implemented on one branch cut from dev, named issue/<number>-<short-slug>, created at the first Spec Kit step that writes files for that issue. Create dev once from current main if it is missing; daily integration targets dev, and existing main history stays where it is. Specify, plan, and tasks leave the issue in Backlog. Implement moves it to In Progress and is the moment work starts. Record every real Status change as an issue comment with the step name, the from-status and to-status, an ISO-8601 timestamp with offset, elapsed time since the previous mark, and elapsed time since the first transition to In Progress. Re-entering In Progress must not erase the original start. After an Approve review, open a pull request into dev, merge it, move the issue to Done, and close it as completed, with a final timing comment. Cancelled records time, closes the issue as not planned, and does not merge. Tiny typo and build fixes that skip an issue may commit directly to dev. Out of scope: per-checkbox timers, estimates, a separate time service, rewriting main, and changing the status set. The durable log is the GitHub issue comment thread. When a task is merged, that same closing comment also shows a table of how long the task spent in each status, and a total at the end."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,6 +71,25 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 
 ---
 
+### User Story 4 - A merged task shows time in each status (Priority: P1)
+
+When a task is merged, the person opens that same closing comment and sees how long the task spent in each status, plus the total. The rows are already added up. A cancelled task does not get this table.
+
+**Why this priority**: The separate comments already hold each jump. The person still has to add them by hand after a merge, which is the number they came to the task to see.
+
+**Independent Test**: Merge one task that has passed through more than one status, including one status twice. Read only the closing comment. It has one row per status that was actually entered, repeat visits are already summed, the total equals those rows, and the status the comment itself just entered is not a row. Cancel a different task and confirm its closing comment has no such table.
+
+**Acceptance Scenarios**:
+
+1. **Given** the merge succeeded and the move to Done is saved, **When** the closing comment is written, **Then** that same comment contains a table of time spent in each status the task entered, and a total after the rows. No second comment is added for the table.
+2. **Given** the task entered the same status more than once and those stays have ended, **When** the table is written, **Then** that status is one row and its time is the sum of those stays.
+3. **Given** a status was never entered, or the comments never record when it was entered, **When** the table is written, **Then** that status has no row and no invented time.
+4. **Given** this comment is the one that enters Done, **When** the table is written, **Then** the stay that starts with this comment has no row. A stay in Done that already ended is included.
+5. **Given** the task is cancelled instead of merged, **When** the cancellation comment is written, **Then** it has the usual timing lines and no status table.
+6. **Given** the rows are written, **When** the total is read, **Then** it equals the sum of the rows, in the same whole-minute form as the other durations, and the rows follow the order in which each status was first entered.
+
+---
+
 ### Edge Cases
 
 - A real change among Backlog, Todo, In Progress, Done, and Cancelled gets a timing comment. Todo is included even though the usual path does not stop there.
@@ -81,6 +100,7 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 - If a pull request into dev is already open for that branch, the finish step uses it instead of opening another.
 - Creating dev copies the current tip of main once. Later commits on main are not copied automatically, and commits already on main are not rewritten.
 - This feature does not time each checklist line inside a task, does not store estimates or budgets, does not send reminders, and does not add a separate time product.
+- The status table appears only on the closing comment of a merged task. It does not rewrite an older comment. A status with no recorded entry is left out. The status this comment is entering is left out, because that stay has not ended. Repeat visits to one status are added into that status’s single row. The total is the sum of the rows.
 - Shopper-facing screens do not change.
 
 ## Requirements *(mandatory)*
@@ -93,7 +113,7 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 - **FR-004**: The specification, the plan, and the task breakdown MUST leave the task in Backlog.
 - **FR-005**: The step that starts implementation MUST move the task to In Progress and MUST record that start before any product change. The work MUST stay on the task branch.
 - **FR-006**: When the specification, the plan, or the task list was written before the branch existed, the implementation step MUST have those files on the task branch together with the new work before the pull request into dev.
-- **FR-007**: After an approved review, the finish step MUST open one pull request into dev (or reuse one already open into dev), merge it, move the task to Done, close it as completed, and record the Done timing comment. The pull request target MUST be dev.
+- **FR-007**: After an approved review, the finish step MUST open one pull request into dev (or reuse one already open into dev), merge it, move the task to Done, close it as completed, and record the Done timing comment, including the per-status time table and the total from FR-022. The pull request target MUST be dev.
 - **FR-008**: A review that is not an approval MUST leave the task In Progress, MUST NOT merge into dev, and MUST NOT mark the task Done.
 - **FR-009**: Two tasks worked at the same time MUST have two branches. Unfinished work from either task MUST stay off dev.
 - **FR-010**: A typo or build fix that has no board task MAY land directly on dev and does not need a task branch.
@@ -108,11 +128,12 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 - **FR-019**: If the board cannot be reached, the step MUST stop and MUST NOT invent a time or a task number.
 - **FR-020**: The durable time record MUST be the comments on the task. A gap MUST be whole minutes, and a gap under one minute MUST be recorded as 0 minutes.
 - **FR-021**: These rules MUST be followed for every later board task without a separate reminder, and MUST keep today’s status names. v1 MUST NOT add a timer per checklist line, an estimate, a budget, a reminder, a separate time product, or a change to shopper-facing screens.
+- **FR-022**: The Done timing comment written after a successful merge MUST include, in that same comment, a table of time spent in each status the task entered. Repeat stays in one status MUST be summed into one row. Rows MUST follow the order in which each status was first entered. The table headings MUST be the Russian words «Статус» and «Время», and the total row MUST be labeled «Итого», because that is the language of the person reading the board. The status names in the rows MUST stay the board’s English names. The status this comment is entering MUST NOT have a row. A status that was never entered, and a status with no recorded entry time, MUST be omitted and MUST NOT be given an invented duration. The total MUST equal the sum of the rows and MUST use the same whole-minute form as the other durations. A comment that is not the merged Done comment, including a cancellation, MUST NOT include this table. An older comment MUST NOT be edited to add it.
 
 ### Key Entities
 
 - **Board task**: One FoodApp board item. It has a status (Backlog, Todo, In Progress, Done, or Cancelled), a single work branch, at most one open pull request into dev, and the timing comments. Done and Cancelled close it. The other statuses leave it open.
-- **Timing comment**: One note on the task for one saved status change. It holds the step name, the status left, the status entered, the local date and time with timezone offset to the minute, the minutes since the previous timing comment, and the minutes since the first In Progress. The first In Progress comment is the start of work and is never replaced.
+- **Timing comment**: One note on the task for one saved status change. It holds the step name, the status left, the status entered, the local date and time with timezone offset to the minute, the minutes since the previous timing comment, and the minutes since the first In Progress. The first In Progress comment is the start of work and is never replaced. The Done comment after a merge also holds the per-status time table and the total.
 - **Task branch**: The one line of work for that task, taken from dev and named `issue/<number>-<short-slug>` when it is created. It stays off dev until an approved review merges it.
 - **dev**: The integration line. Task branches are taken from it and merged back into it. If it is missing, it is created once from the current tip of main.
 
@@ -127,6 +148,7 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 - **SC-005**: When the task branch and dev cannot merge cleanly, dev receives 0 forced updates and the task is not Done.
 - **SC-006**: Two tasks worked in the same period produce 2 branches. A typo or build fix with no board task can be completed on dev with 0 task branches.
 - **SC-007**: After dev is created from main, main still shows the same history it had before that creation. 0 commits that were already on main are rewritten.
+- **SC-008**: On one merged task, the closing comment’s status table has one row for each status that was entered and whose stay has ended, 0 rows for statuses that were never entered, and a total that equals the sum of the rows to the minute. A cancelled task’s closing comment contains that table 0 times.
 
 ## Assumptions
 
@@ -141,3 +163,5 @@ A task that is dropped still gets an honest time comment, and its branch is not 
 - A typo or build fix with no board task is the same class of tiny fix that already skips a board task today.
 - This task’s own specification is written before these rules are in force. FR-006 still puts that specification, the plan, and the task list on this task’s branch when implementation starts.
 - Shopper-facing screens, estimates, per-line timers, and a separate time product are out of scope. The status names do not change.
+- The person reading the board reads Russian, so the table headings and the total label are Russian. The status names inside the rows stay the English names already on the board.
+- A Done comment that was already posted is left as it was. The next merged Done comment is the first one that carries the table, and it counts every closed stay the comments already record.

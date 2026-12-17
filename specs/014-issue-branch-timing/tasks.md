@@ -1,5 +1,5 @@
 ---
-description: "Tasks for one branch per board task and timing comments on status changes"
+description: "Tasks for one branch per board task, timing comments, and a status-time table on merge"
 ---
 
 # Tasks: Issue Branch Timing
@@ -111,6 +111,23 @@ description: "Tasks for one branch per board task and timing comments on status 
 
 ---
 
+## Phase 7: User Story 4 - A merged task shows time in each status (Priority: P1)
+
+**Goal**: The Done comment after a merge includes one table of time spent in each status and a total, in that same comment
+
+**Independent Test**: After the next Approve merge of issue #9, the new Done comment has a `Статус` / `Время` table, `Итого` equals the sum of the rows and the minutes from `2026-12-17T14:53+03:00` to that comment’s `At`, and the comment at `15:16` is unchanged
+
+### Implementation for User Story 4
+
+- [X] T022 [US4] Add the status-table rules to **Branch and time** in `.specify/memory/constitution.md`, from `specs/014-issue-branch-timing/contracts/branch-and-timing.md`. Set version 2.2.0 and Last Amended 2026-12-17. Cite data-model.md Status stay.Status, Status stay.Minutes, Status stay.Order, and Timing comment.Status table. Do not copy the row algorithm into the other skills
+- [X] T023 [P] [US4] In `.cursor/skills/speckit-review/SKILL.md`, say the Approve timing comment includes the status-time table as well as the pull request URL. Do not copy the row rules. Cite data-model.md Timing comment.Status table and Timing comment.Pull request
+- [X] T024 Commit the User Story 4 edits and `specs/014-issue-branch-timing/` on `issue/9-issue-branch-timing` only (data-model.md Task branch.Contents). Do not commit them on `main`. Do not push
+- [ ] T025 Do not mark this done during implement. After `/speckit-review` returns Approve, run the Issue #9 after the status-table merge section of `specs/014-issue-branch-timing/quickstart.md`. The new Done comment includes the table and the pull request URL
+
+**Checkpoint**: Constitution is 2.2.0, the review skill names the table, and the table itself appears only on the next merged Done comment
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -121,18 +138,21 @@ description: "Tasks for one branch per board task and timing comments on status 
 - **User Story 2 (Phase 4)**: Depends on Phase 2. T017 is a different file from T006–T016 and can run after T005
 - **User Story 3 (Phase 5)**: Depends on T016, so the review skill already contains the cancel and conflict rules
 - **Polish (Phase 6)**: T019 after the instruction edits. T020 after T019. T021 after an Approve review
+- **User Story 4 (Phase 7)**: Depends on the v1 procedure already in the constitution. T022 and T023 can run together. T024 after both. T025 after the next Approve review
 
 ### User Story Dependencies
 
 - **User Story 1 (P1)**: Starts after Foundational. No dependency on US2 or US3
 - **User Story 2 (P1)**: Starts after Foundational. The #9 start comment is T004, not T017
 - **User Story 3 (P2)**: Starts after T016. The trial issue is not #9
+- **User Story 4 (P1)**: Starts after the v1 Branch and time text exists. It does not reopen the trial issue
 
 ### Parallel Opportunities
 
 - T006 through T016 touch different files and can run together after T005
 - T017 can run with T006–T016 after T005, because it edits `.cursor/skills/speckit-implement/SKILL.md` only
 - T018, T019, T020, and T021 are sequential
+- T022 and T023 touch different files and can run together. T024 and T025 are sequential after them
 
 ---
 
@@ -170,6 +190,7 @@ T016 .cursor/skills/speckit-review/SKILL.md
 2. US3 adds the cancelled trial issue and the second local branch
 3. T020 checks everything that can pass before Approve
 4. T021 stays open until the Approve review merges into `dev`
+5. US4 adds the status table. T025 stays open until that next Approve merge
 
 ### Parallel Team Strategy
 
@@ -181,7 +202,7 @@ After T005, one person can edit the skill files in T006–T017 together. T018 wa
 
 - [P] tasks touch different files
 - Do not add a unit test
-- Do not push in T001–T020. The push is T021, and only after Approve
-- Do not mark T021 done during implement
+- Do not push in T001–T020 or T022–T024. The push is T021 or T025, and only after Approve
+- Do not mark T021 or T025 done during implement
 - Do not force-push or pass `--admin` to `gh pr merge`
-- Commit only in T019, and only on `issue/9-issue-branch-timing`
+- Commit only in T019 and T024, and only on `issue/9-issue-branch-timing`

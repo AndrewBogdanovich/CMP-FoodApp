@@ -13,10 +13,10 @@ There is no automated test.
 
 ## Written rules
 
-1. `.specify/memory/constitution.md` is version 2.1.0 and its GitHub section has **Branch and time**.
+1. `.specify/memory/constitution.md` is version 2.2.0 and its GitHub section has **Branch and time**, including the status table on the merged Done comment.
 2. `.cursor/rules/sdd-workflow.mdc` points at that subsection and does not restate the algorithm.
 3. `speckit-implement` sets In Progress and writes the timing comment before product edits, on `issue/9-issue-branch-timing`.
-4. `speckit-review` merges into `dev` only on Approve, with `gh pr merge --merge`, and has no `--admin` and no force-push.
+4. `speckit-review` merges into `dev` only on Approve, with `gh pr merge --merge`, and has no `--admin` and no force-push. Its Approve sentence names the status-time table and does not copy the row rules.
 5. Shopper screens, `feature/`, `core/`, and `composeApp/` have no diff from this feature.
 
 Pass when all five are true.
@@ -51,3 +51,14 @@ Create one issue titled `Branch timing trial`, label `task`, add it to project 3
 Pass when the issue is closed, not planned, and `dev` has no merge from it. Leave the issue closed. Do not delete it.
 
 A live conflict is not created on `dev`. The conflict check is the review skill: a failed `gh pr merge --merge` stops, and the skill does not force the update.
+
+## Issue #9 after the status-table merge
+
+The comment at `2026-12-17T15:16+03:00` stays without a table. The new Done comment is a later timing comment and is the first that includes the table.
+
+1. One new merged pull request into `dev`. `main` is still `144bd9394b4f1fee10a5899fa09b2b1764163559`.
+2. Project status is Done. The issue is closed as completed.
+3. The new Done comment has `Pull request:` and a table whose headings are `Статус` and `Время`, with a last row `Итого`.
+4. `Итого` equals the sum of the status rows, to the minute, and equals the minutes from `2026-12-17T14:53+03:00` to that comment’s `At`.
+5. The table includes the closed `In Progress`, `Done`, and `Backlog` stays and has no row for the Done stay that this comment just started. It does not invent a Backlog stay from before `14:53`.
+6. `feature/`, `core/`, and `composeApp/` have no diff from this change.

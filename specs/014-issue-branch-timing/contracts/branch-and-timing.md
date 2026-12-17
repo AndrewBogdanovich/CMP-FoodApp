@@ -43,7 +43,20 @@ Since start: <duration>
 Branch: <issue/<number>-<slug> or none>
 ```
 
-The Done comment adds one more line, `Pull request: <url>`.
+The Done comment after a successful merge adds `Pull request: <url>` and then the status table. No second comment is written for the table. A cancellation comment does not add the table. Do not edit an older comment to add one.
+
+A stay in a status starts at the `At` of the timing comment that entered it and ends at the `At` of the next timing comment. Sum stays that share a status. Skip a status that was never entered. Skip a status that has no entry `At` (it appears only as `from` on the first timing comment). Skip the status this comment is entering. Order rows by the earliest entry. The last row is the total. Duration text is the same as the other lines. Headings and the total label stay Russian. Status names stay the English board names.
+
+```text
+Pull request: <url>
+
+| Статус | Время |
+| --- | --- |
+| <status> | <duration> |
+| Итого | <duration> |
+```
+
+On a continuous chain the `Итого` minutes equal the minutes from the first timing comment’s `At` to this comment’s `At`. Issue #9’s Done comment at `2026-12-17T15:16+03:00` has no table and is left unchanged. The next Done comment on that issue is the first that includes the table, and it counts every closed stay already recorded.
 
 `At` is the local time of the machine running the step, truncated to the minute, offset with a colon. On macOS, `date +%Y-%m-%dT%H:%M%z` prints `+0300`; insert the colon so it reads `+03:00`.
 
@@ -90,7 +103,7 @@ gh pr create --repo AndrewBogdanovich/CMP-FoodApp --base dev --head <branch> --t
 gh pr merge <pr-number> --repo AndrewBogdanovich/CMP-FoodApp --merge
 ```
 
-If `gh pr merge` does not succeed, stop. Do not pass `--admin`. Do not force-push. Do not set Done. On success, set Done, close as completed, and write the timing comment with the pull request URL.
+If `gh pr merge` does not succeed, stop. Do not pass `--admin`. Do not force-push. Do not set Done. On success, set Done, close as completed, and write the timing comment with the pull request URL and the status table.
 
 **Any other review verdict.** Do not merge. Leave the issue In Progress. No timing comment unless the status actually changed.
 
