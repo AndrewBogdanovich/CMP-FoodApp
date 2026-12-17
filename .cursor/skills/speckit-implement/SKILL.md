@@ -19,7 +19,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## GitHub
 
-This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. Move the issue to In Progress before coding. `tasks.md` does not replace the issue.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. `tasks.md` does not replace the issue. Follow **Branch and time**: be on the task branch, including spec, plan, and tasks that were untracked on `main`; set In Progress; write the timing comment; only then edit the product. Do not commit the feature on `main`. Do not push during implement. A second move to In Progress keeps the earliest `→ In Progress` time as the start.
 
 ## Pre-Execution Checks
 

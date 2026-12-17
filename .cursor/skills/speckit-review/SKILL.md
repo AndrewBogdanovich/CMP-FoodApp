@@ -12,7 +12,7 @@ Read-only review unless the user asks to fix findings.
 
 ## GitHub
 
-This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md` for resolution and the verdict comment. A missing issue is a critical finding. Do not edit the repo unless the user asks to fix findings. Move the issue to Done and close it only when the verdict is Approve and implement has finished.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md` for resolution and the verdict comment. A missing issue is a critical finding. Do not edit the repo unless the user asks to fix findings. On Approve, after implement has finished, follow **Branch and time**: push the issue branch, open or reuse one pull request into `dev`, merge with `gh pr merge --merge`, then set Done, close with `--reason completed`, and write the timing comment with the pull request URL. Any other verdict does not merge and leaves the issue In Progress. A failed merge stops with no `--admin`, no force-push, and no Done. Cancel sets Cancelled, closes with `--reason "not planned"`, writes the timing comment, and does not merge.
 
 ## Resolve feature context
 

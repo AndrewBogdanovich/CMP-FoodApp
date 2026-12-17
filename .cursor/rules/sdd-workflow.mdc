@@ -20,5 +20,6 @@ Optional gates: `/speckit-clarify`, `/speckit-checklist`, `/speckit-analyze`, `/
 - Read `.specify/memory/constitution.md` before planning or implementing
 - Active feature: `.specify/feature.json` (or ask which `specs/<nnn-*>/` to use)
 - Every feature on this path has a GitHub issue on the FoodApp project first. Follow **GitHub** in the constitution. `tasks.md` does not replace it
+- Task work follows **Branch and time** in the constitution: one branch per issue from `dev`, and a timing comment on every saved status change
 - No automated workflow harness — invoke skills manually in chat
 - Tiny typo/build fixes may skip SDD; anything with behavior or new modules must not

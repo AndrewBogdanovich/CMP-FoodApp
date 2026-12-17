@@ -14,7 +14,7 @@ Do **not** write code or create `spec.md` here unless the user explicitly asks.
 
 ## GitHub
 
-This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. `tasks.md` does not replace the issue.
+This command runs only after the feature has a GitHub issue. Follow **GitHub** in `.specify/memory/constitution.md`: resolve or create the issue on the FoodApp project, store `github_issue` in `.specify/feature.json`, and comment this step on that issue. `tasks.md` does not replace the issue. Brainstorm writes no spec file and does not create a branch.
 
 ## Inputs
 

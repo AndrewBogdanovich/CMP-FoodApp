@@ -82,7 +82,7 @@ Automated Spec Kit workflow harness is disabled — run skills manually in Curso
 Every Spec Kit feature has a GitHub issue on `AndrewBogdanovich/CMP-FoodApp` before
 brainstorm, specify, plan, tasks, implement, review, or an optional gate starts.
 `tasks.md` does not replace that issue.
-Tiny typo and build fixes that skip SDD also skip the issue.
+Tiny typo and build fixes that skip SDD also skip the issue. They may commit directly on `dev`.
 
 The board is the GitHub Project **FoodApp**, user project 3,
 https://github.com/users/AndrewBogdanovich/projects/3, linked to that repository.
@@ -107,7 +107,7 @@ After resolving the issue:
   without dropping `feature_directory`. Remove `plane_identifier` and
   `plane_work_item_id` when they are present.
 - Once `spec.md` exists, put `GitHub: #N` in its header.
-- Comment on the issue when a Spec Kit step finishes: the step name and the spec directory.
+- Comment on the issue when a Spec Kit step finishes: the step name and the spec directory. When the status changes, that comment is the timing comment in **Branch and time** and is not written twice.
 
 State moves:
 
@@ -121,6 +121,46 @@ State moves:
 Set a status with `gh project item-edit 3 --owner AndrewBogdanovich --url <issue-url> --field Status --value "<status>"`.
 Add a new issue to the board with `gh project item-add 3 --owner AndrewBogdanovich --url <issue-url>` before setting the status.
 
+### Branch and time
+
+One branch per issue, named `issue/<number>-<short-slug>`, taken from `dev`. The slug is the text after `NNN-` in that issue’s spec directory. With no directory yet, take the issue title in lowercase, drop punctuation and the words a, an, the, and, or, to, into, for, and keep the first four remaining words. If fewer than two words remain, keep the first two words of the title. If a branch named `issue/<number>-*` already exists, switch to it. Do not rename it and do not create a second one.
+
+If `dev` is missing locally and on `origin`, create it once from the current `main` tip and push it once (`git branch dev main`, then `git push -u origin dev`). Do not rewrite `main`, do not force-push, and do not change the default branch.
+
+Create or switch to the task branch before the first file write of specify, plan, tasks, implement, clarify, checklist, converge, or constitution. Brainstorm writes no spec file and does not create a branch. Analyze is read-only and does not create a branch. Review does not create a branch.
+
+Commit a feature’s files only on its task branch. Specification, plan, and tasks that were written before the branch existed are on that branch before the pull request, including files that were only untracked on `main`. A typo or build fix with no issue is committed on `dev`, not on a task branch.
+
+A timing comment is written only after a status save succeeds. A step that does not change the status keeps the ordinary step comment and has no `Status:` line. Do not edit an older comment to change the start.
+
+```text
+/<step>
+
+Каталог: specs/<directory>
+
+Status: <from> → <to>
+At: <YYYY-MM-DDTHH:mm±HH:MM>
+Since previous: <duration>
+Since start: <duration>
+Branch: <issue/<number>-<slug> or none>
+```
+
+The Done comment adds `Pull request: <url>`.
+
+`At` is local time to the minute, with a colon in the offset. On macOS, `date +%Y-%m-%dT%H:%M%z` prints `+0300`; insert the colon. Durations are whole minutes: `0m`, `<n>m` under 60, or `<h>h <m>m`. A gap under one minute is `0m`. Since previous uses the latest earlier `At`, or `0m`. Since start uses the earliest `At` whose status line ends with `→ In Progress`, or `0m` when work has not started. A later entry into In Progress does not replace that start.
+
+If the status command fails, stop. No timing comment, no product edit, and no close. If the status succeeds and the comment fails, retry the comment and do not move the status back. If Done or Cancelled is saved and the close fails, retry the close, then write the comment.
+
+Implement is on the task branch: set In Progress, write the timing comment, then edit the product. Do not push during implement.
+
+An Approve review pushes the issue branch, opens or reuses one pull request into `dev`, and merges with `gh pr merge --merge`. On success, set Done, close with `--reason completed`, and write the timing comment with the pull request URL. If the merge does not succeed, stop. Do not pass `--admin`, do not force-push, and do not set Done. Any other review verdict does not merge and leaves the issue In Progress.
+
+Cancel sets Cancelled, closes with `--reason "not planned"`, writes the timing comment, and does not merge.
+
+Placing a new issue in Backlog after these rules are in force is `none → Backlog` and gets one timing comment. Do not backfill a comment for a status saved before the rules were in force.
+
+`.specify/feature.json` keeps `feature_directory`, `github_issue`, and `github_issue_url`.
+
 ## Governance
 
 - This constitution supersedes ad-hoc coding preferences
@@ -129,4 +169,4 @@ Add a new issue to the board with `gh project item-add 3 --owner AndrewBogdanovi
 - Amendments require updating this file with version bump and date
 - Runtime coding guidance: `.cursor/rules/` and `.cursor/skills/cmp-clean-architecture/`
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-17
+**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-17
