@@ -16,6 +16,7 @@ import com.pp.food.app.data.recipe.RecipeRepositoryImpl
 import com.pp.food.app.data.settings.ThemeRepositoryImpl
 import com.pp.food.app.domain.DomainDispatchers
 import com.pp.food.app.domain.address.DeliveryAddressRepository
+import com.pp.food.app.domain.address.ObserveActiveDeliveryAddress
 import com.pp.food.app.domain.address.GeocodingRepository
 import com.pp.food.app.domain.catalog.ChainAvailabilityRepository
 import com.pp.food.app.domain.product.ProductRepository as ReferenceProductRepository
@@ -32,6 +33,7 @@ val dataModule = module {
     single { RecipeCatalogSeeder(get()) }
     single { ProductCatalogSeeder(get()) }
     single<DeliveryAddressRepository> { DeliveryAddressRepositoryImpl(get(), get()) }
+    factory { ObserveActiveDeliveryAddress(get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<ChainAvailabilityRepository> { ChainAvailabilityRepositoryImpl(get(), get()) }
     single<ReferenceProductRepository> {
