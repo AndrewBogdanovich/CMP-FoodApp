@@ -6,7 +6,7 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
 import com.pp.food.app.domain.address.DeliveryAddress
-import com.pp.food.app.domain.address.DeliveryAddressRepository
+import com.pp.food.app.domain.address.ObserveActiveDeliveryAddress
 import com.pp.food.app.domain.recipe.Recipe
 import com.pp.food.app.domain.recipe.RecipeListFilter
 import com.pp.food.app.domain.recipe.RecipeRepository
@@ -45,7 +45,7 @@ interface HomeStore : Store<HomeStore.Intent, HomeStore.State, HomeStore.Label> 
 
 class HomeStoreFactory(
     private val storeFactory: StoreFactory,
-    private val deliveryAddressRepository: DeliveryAddressRepository,
+    private val observeActiveDeliveryAddress: ObserveActiveDeliveryAddress,
     private val recipeRepository: RecipeRepository,
 ) {
     fun create(): HomeStore =
@@ -103,7 +103,7 @@ class HomeStoreFactory(
 
         private fun observeActiveAddress() {
             scope.launch {
-                deliveryAddressRepository.observeActive().collectLatest { address ->
+                observeActiveDeliveryAddress().collectLatest { address ->
                     dispatch(Msg.ActiveChanged(address))
                 }
             }
