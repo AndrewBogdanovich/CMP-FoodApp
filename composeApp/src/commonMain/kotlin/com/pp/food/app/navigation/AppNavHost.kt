@@ -28,13 +28,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
-import com.pp.food.app.domain.catalog.RetailPlaceSlug
 import com.pp.food.app.feature.addresses.presentation.list.AddressListScreen
 import com.pp.food.app.feature.addresses.presentation.picker.AddressPickerScreen
-import com.pp.food.app.feature.catalog.presentation.home.CatalogHomeScreen
+import com.pp.food.app.feature.catalog.presentation.products.CategoryGridScreen
 import com.pp.food.app.feature.catalog.presentation.products.ProductCatalogScreen
 import com.pp.food.app.feature.catalog.presentation.products.ProductDetailScreen
-import com.pp.food.app.feature.catalog.presentation.store.StoreCatalogScreen
 import com.pp.food.app.feature.home.presentation.HomeScreen
 import com.pp.food.app.feature.recipes.presentation.detail.RecipeDetailScreen
 import com.pp.food.app.feature.recipes.presentation.editor.RecipeEditorScreen
@@ -61,9 +59,8 @@ object Routes {
     const val RECIPE_CREATE = "recipeCreate"
     const val RECIPE_EDIT = "recipeEdit/{recipeId}"
 
-    const val CATALOG = "catalog"
-    const val STORE_CATALOG = "catalog/{slug}"
     const val PRODUCT_CATALOG = "catalog/products"
+    const val CATEGORY_GRID = "catalog/category/{category}"
     const val CATALOG_PRODUCT_DETAIL = "catalog/products/{productId}"
     const val PRODUCT_DETAIL = "product/{productId}"
 
@@ -72,16 +69,52 @@ object Routes {
 
     const val SETTINGS = "settings"
 
-    fun storeCatalog(slug: RetailPlaceSlug): String = "catalog/${slug.value}"
-
     fun recipeDetail(recipeId: Long): String = "recipeDetail/$recipeId"
 
     fun recipeEdit(recipeId: Long): String = "recipeEdit/$recipeId"
 
     fun catalogProductDetail(productId: Long): String = "catalog/products/$productId"
 
+    fun categoryGrid(category: String): String = "catalog/category/${encodeCategorySegment(category)}"
+
     fun productDetail(productId: Long): String = "product/$productId"
 }
+
+/**
+ * One UTF-8 path segment. Navigation 2.9.2 decodes that segment once in NavDeepLink
+ * before StringType.parseValue, and StringType.parseValue returns the value unchanged.
+ * Callers read getString and must not decode a second time.
+ */
+private fun encodeCategorySegment(raw: String): String {
+    val encoded = StringBuilder(raw.length)
+    var index = 0
+    while (index < raw.length) {
+        val copyStart = index
+        while (index < raw.length && raw[index] in CategorySegmentAllowed) {
+            index++
+        }
+        if (index > copyStart) {
+            encoded.append(raw, copyStart, index)
+        }
+        if (index >= raw.length) break
+        val encodeStart = index
+        while (index < raw.length && raw[index] !in CategorySegmentAllowed) {
+            index++
+        }
+        val bytes = raw.encodeToByteArray(encodeStart, index)
+        for (byte in bytes) {
+            val value = byte.toInt() and 0xff
+            encoded.append('%')
+            encoded.append(CategorySegmentHex[value shr 4])
+            encoded.append(CategorySegmentHex[value and 0x0f])
+        }
+    }
+    return encoded.toString()
+}
+
+private const val CategorySegmentAllowed =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-!.~'()*"
+private const val CategorySegmentHex = "0123456789ABCDEF"
 
 @Composable
 fun AppNavHost(
@@ -118,9 +151,10 @@ fun AppNavHost(
                 .padding(bottom = innerPadding.calculateBottomPadding())
                 .consumeWindowInsets(innerPadding),
         ) {
+            val openAddressTab = { selectedTab = RootTab.Address }
             when (selectedTab) {
-                RootTab.Home -> HomeTabNavHost(homeNavController)
-                RootTab.Catalog -> CatalogTabNavHost(catalogNavController)
+                RootTab.Home -> HomeTabNavHost(homeNavController, openAddressTab)
+                RootTab.Catalog -> CatalogTabNavHost(catalogNavController, openAddressTab)
                 RootTab.Address -> AddressTabNavHost(addressNavController)
                 RootTab.Settings -> SettingsTabNavHost(settingsNavController)
             }
@@ -129,7 +163,10 @@ fun AppNavHost(
 }
 
 @Composable
-private fun HomeTabNavHost(navController: NavHostController) {
+private fun HomeTabNavHost(
+    navController: NavHostController,
+    onSetAddress: () -> Unit,
+) {
     NavHost(
         navController = navController,
         startDestination = Routes.RECIPES,
@@ -218,6 +255,7 @@ private fun HomeTabNavHost(navController: NavHostController) {
                 ProductDetailScreen(
                     productId = productId,
                     onBack = { navController.popBackStack() },
+                    onSetAddress = onSetAddress,
                 )
             }
         }
@@ -225,28 +263,46 @@ private fun HomeTabNavHost(navController: NavHostController) {
 }
 
 @Composable
-private fun CatalogTabNavHost(navController: NavHostController) {
+private fun CatalogTabNavHost(
+    navController: NavHostController,
+    onSetAddress: () -> Unit,
+) {
     NavHost(
         navController = navController,
-        startDestination = Routes.CATALOG,
+        startDestination = Routes.PRODUCT_CATALOG,
     ) {
-        composable(Routes.CATALOG) {
-            CatalogHomeScreen(
-                onOpenStore = { slug ->
-                    navController.navigate(Routes.storeCatalog(slug))
-                },
-                onOpenProductCatalog = {
-                    navController.navigate(Routes.PRODUCT_CATALOG)
-                },
-            )
-        }
         composable(Routes.PRODUCT_CATALOG) {
             ProductCatalogScreen(
-                onBack = { navController.popBackStack() },
+                onOpenCategory = { category ->
+                    navController.navigate(Routes.categoryGrid(category))
+                },
                 onOpenProduct = { productId ->
                     navController.navigate(Routes.catalogProductDetail(productId))
                 },
             )
+        }
+        composable(
+            route = Routes.CATEGORY_GRID,
+            arguments = listOf(
+                navArgument("category") { type = NavType.StringType },
+            ),
+        ) { entry ->
+            // Already decoded once by NavDeepLink. A second decode would corrupt a name
+            // that contains a literal percent sequence.
+            val category = entry.arguments?.read { getStringOrNull("category") }
+            if (category.isNullOrEmpty()) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            } else {
+                CategoryGridScreen(
+                    category = category,
+                    onBack = { navController.popBackStack() },
+                    onOpenProduct = { productId ->
+                        navController.navigate(Routes.catalogProductDetail(productId))
+                    },
+                )
+            }
         }
         composable(
             route = Routes.CATALOG_PRODUCT_DETAIL,
@@ -263,25 +319,7 @@ private fun CatalogTabNavHost(navController: NavHostController) {
                 ProductDetailScreen(
                     productId = productId,
                     onBack = { navController.popBackStack() },
-                )
-            }
-        }
-        composable(
-            route = Routes.STORE_CATALOG,
-            arguments = listOf(
-                navArgument("slug") { type = NavType.StringType },
-            ),
-        ) { entry ->
-            val rawSlug = entry.arguments?.read { getStringOrNull("slug") }.orEmpty()
-            val slug = RetailPlaceSlug.fromValue(rawSlug)
-            if (slug == null) {
-                LaunchedEffect(rawSlug) {
-                    navController.popBackStack()
-                }
-            } else {
-                StoreCatalogScreen(
-                    slug = slug,
-                    onBack = { navController.popBackStack() },
+                    onSetAddress = onSetAddress,
                 )
             }
         }

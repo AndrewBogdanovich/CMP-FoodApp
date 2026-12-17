@@ -2,7 +2,7 @@ package com.pp.food.app.data.di
 
 import com.pp.food.app.data.address.DeliveryAddressRepositoryImpl
 import com.pp.food.app.data.address.GeocodingRepositoryImpl
-import com.pp.food.app.data.catalog.ProductRepositoryImpl as CatalogProductRepositoryImpl
+import com.pp.food.app.data.catalog.ChainAvailabilityRepositoryImpl
 import com.pp.food.app.data.db.DatabaseDriverFactory
 import com.pp.food.app.data.db.createAppDatabase
 import com.pp.food.app.data.network.createHttpClient
@@ -17,7 +17,7 @@ import com.pp.food.app.data.settings.ThemeRepositoryImpl
 import com.pp.food.app.domain.DomainDispatchers
 import com.pp.food.app.domain.address.DeliveryAddressRepository
 import com.pp.food.app.domain.address.GeocodingRepository
-import com.pp.food.app.domain.catalog.ProductRepository as CatalogProductRepository
+import com.pp.food.app.domain.catalog.ChainAvailabilityRepository
 import com.pp.food.app.domain.product.ProductRepository as ReferenceProductRepository
 import com.pp.food.app.domain.recipe.RecipeRepository
 import com.pp.food.app.domain.settings.ThemeRepository
@@ -33,7 +33,7 @@ val dataModule = module {
     single { ProductCatalogSeeder(get()) }
     single<DeliveryAddressRepository> { DeliveryAddressRepositoryImpl(get(), get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
-    single<CatalogProductRepository> { CatalogProductRepositoryImpl(get(), get()) }
+    single<ChainAvailabilityRepository> { ChainAvailabilityRepositoryImpl(get(), get()) }
     single<ReferenceProductRepository> {
         ReferenceProductRepositoryImpl(get(), get(), get())
     }

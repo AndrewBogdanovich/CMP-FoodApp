@@ -17,6 +17,10 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Plane
+
+This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md`: resolve or create the FoodApp item, store `plane_identifier` in `.specify/feature.json`, and comment this step on that item. `tasks.md` does not replace the Plane item.
+
 ## Pre-Execution Checks
 
 **Check for extension hooks (before analysis)**:

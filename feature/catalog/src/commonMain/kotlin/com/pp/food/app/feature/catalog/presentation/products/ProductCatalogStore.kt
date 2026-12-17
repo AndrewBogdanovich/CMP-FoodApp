@@ -16,21 +16,28 @@ interface ProductCatalogStore :
     Store<ProductCatalogStore.Intent, ProductCatalogStore.State, ProductCatalogStore.Label> {
     sealed interface Intent {
         data class QueryChanged(val query: String) : Intent
-        data class CategorySelected(val category: String?) : Intent
+        data class OpenCategory(val category: String) : Intent
         data class OpenProduct(val productId: Long) : Intent
         data object Retry : Intent
     }
 
+    data class CategoryPreview(
+        val category: String,
+        val products: List<Product>,
+    )
+
     data class State(
-        val categories: List<String> = emptyList(),
-        val selectedCategory: String? = null,
         val query: String = "",
-        val products: List<Product> = emptyList(),
+        val searchQueryApplied: String = "",
+        val categories: List<String> = emptyList(),
+        val previews: List<CategoryPreview> = emptyList(),
+        val searchResults: List<Product> = emptyList(),
         val isLoading: Boolean = true,
         val error: String? = null,
     )
 
     sealed interface Label {
+        data class OpenCategory(val category: String) : Label
         data class OpenProduct(val productId: Long) : Label
     }
 }
@@ -56,9 +63,9 @@ class ProductCatalogStoreFactory(
 
     private sealed interface Msg {
         data class Categories(val categories: List<String>) : Msg
-        data class Category(val category: String?) : Msg
+        data class Previews(val previews: List<ProductCatalogStore.CategoryPreview>) : Msg
         data class Query(val query: String) : Msg
-        data class Products(val products: List<Product>) : Msg
+        data class SearchResults(val query: String, val products: List<Product>) : Msg
         data class Loading(val loading: Boolean) : Msg
         data class Error(val message: String?) : Msg
     }
@@ -71,7 +78,9 @@ class ProductCatalogStoreFactory(
             Msg,
             ProductCatalogStore.Label,
             >() {
-        private var productsJob: Job? = null
+        private var catalogJob: Job? = null
+        private var searchJob: Job? = null
+        private var categoriesJob: Job? = null
 
         override fun executeAction(action: Action) {
             when (action) {
@@ -82,7 +91,7 @@ class ProductCatalogStoreFactory(
         override fun executeIntent(intent: ProductCatalogStore.Intent) {
             when (intent) {
                 is ProductCatalogStore.Intent.QueryChanged -> onQueryChanged(intent.query)
-                is ProductCatalogStore.Intent.CategorySelected -> onCategorySelected(intent.category)
+                is ProductCatalogStore.Intent.OpenCategory -> onOpenCategory(intent.category)
                 is ProductCatalogStore.Intent.OpenProduct -> onOpenProduct(intent.productId)
                 ProductCatalogStore.Intent.Retry -> onInit()
             }
@@ -103,36 +112,55 @@ class ProductCatalogStoreFactory(
                     dispatch(Msg.Loading(false))
                     return@launch
                 }
-                observeProducts()
-                scope.launch {
-                    productRepository.observeCategories().collectLatest { categories ->
-                        dispatch(Msg.Categories(categories))
-                    }
+                startCategoryObservation()
+                observeCatalog()
+                val query = state().query
+                if (query.isNotBlank()) {
+                    observeSearch(query)
+                }
+            }
+        }
+
+        private fun startCategoryObservation() {
+            if (categoriesJob != null) return
+            categoriesJob = scope.launch {
+                productRepository.observeCategories().collectLatest { categories ->
+                    dispatch(Msg.Categories(categories))
+                }
+            }
+        }
+
+        private fun observeCatalog() {
+            catalogJob?.cancel()
+            catalogJob = scope.launch {
+                productRepository.observeProducts(category = null, query = "").collectLatest { products ->
+                    dispatch(Msg.Previews(categoryPreviews(products)))
+                    dispatch(Msg.Loading(false))
                 }
             }
         }
 
         private fun onQueryChanged(query: String) {
             dispatch(Msg.Query(query))
-            observeProducts()
+            searchJob?.cancel()
+            searchJob = null
+            if (query.isNotBlank()) {
+                observeSearch(query)
+            }
         }
 
-        private fun onCategorySelected(category: String?) {
-            dispatch(Msg.Category(category))
-            observeProducts()
-        }
-
-        private fun observeProducts() {
-            val category = state().selectedCategory
-            val query = state().query
-            productsJob?.cancel()
-            productsJob = scope.launch {
-                dispatch(Msg.Loading(true))
-                productRepository.observeProducts(category, query).collectLatest { products ->
-                    dispatch(Msg.Products(products))
-                    dispatch(Msg.Loading(false))
+        private fun observeSearch(query: String) {
+            searchJob?.cancel()
+            searchJob = scope.launch {
+                productRepository.observeProducts(category = null, query = query).collectLatest { products ->
+                    if (state().query != query) return@collectLatest
+                    dispatch(Msg.SearchResults(query, products))
                 }
             }
+        }
+
+        private fun onOpenCategory(category: String) {
+            publish(ProductCatalogStore.Label.OpenCategory(category))
         }
 
         private fun onOpenProduct(productId: Long) {
@@ -143,12 +171,33 @@ class ProductCatalogStoreFactory(
     private object ReducerImpl : Reducer<ProductCatalogStore.State, Msg> {
         override fun ProductCatalogStore.State.reduce(msg: Msg): ProductCatalogStore.State =
             when (msg) {
-                is Msg.Categories -> copy(categories = msg.categories)
-                is Msg.Category -> copy(selectedCategory = msg.category)
-                is Msg.Query -> copy(query = msg.query)
-                is Msg.Products -> copy(products = msg.products)
+                is Msg.Categories -> copy(categories = msg.categories.filter { it.isNotBlank() })
+                is Msg.Previews -> copy(previews = msg.previews)
+                is Msg.Query -> copy(
+                    query = msg.query,
+                    searchResults = if (msg.query.isBlank()) emptyList() else searchResults,
+                    searchQueryApplied = if (msg.query.isBlank()) "" else searchQueryApplied,
+                )
+                is Msg.SearchResults -> copy(
+                    searchResults = msg.products,
+                    searchQueryApplied = msg.query,
+                )
                 is Msg.Loading -> copy(isLoading = msg.loading)
                 is Msg.Error -> copy(error = msg.message)
             }
+    }
+}
+
+internal fun categoryPreviews(products: List<Product>): List<ProductCatalogStore.CategoryPreview> {
+    val grouped = linkedMapOf<String, MutableList<Product>>()
+    for (product in products) {
+        if (product.category.isBlank()) continue
+        val bucket = grouped.getOrPut(product.category) { mutableListOf() }
+        if (bucket.size < 10) {
+            bucket.add(product)
+        }
+    }
+    return grouped.map { (category, items) ->
+        ProductCatalogStore.CategoryPreview(category, items.toList())
     }
 }

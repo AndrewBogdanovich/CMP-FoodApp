@@ -19,5 +19,6 @@ Optional gates: `/speckit-clarify`, `/speckit-checklist`, `/speckit-analyze`, `/
 
 - Read `.specify/memory/constitution.md` before planning or implementing
 - Active feature: `.specify/feature.json` (or ask which `specs/<nnn-*>/` to use)
+- Every feature on this path has a Plane work item first. Follow **Plane** in the constitution. `tasks.md` does not replace it
 - No automated workflow harness — invoke skills manually in chat
 - Tiny typo/build fixes may skip SDD; anything with behavior or new modules must not

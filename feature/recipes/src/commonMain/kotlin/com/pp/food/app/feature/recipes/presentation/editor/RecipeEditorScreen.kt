@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pp.food.app.ui.components.FoodCard
 import com.pp.food.app.ui.components.FoodErrorState
@@ -56,6 +58,8 @@ fun RecipeEditorScreen(
     viewModel: RecipeEditorViewModel = koinViewModel { parametersOf(recipeId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow
+        .collectAsStateWithLifecycle()
     val spacing = FoodTheme.spacing
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
@@ -77,7 +81,9 @@ fun RecipeEditorScreen(
         }
     }
 
-    if (state.pickerVisible) {
+    // Predictive back recomposes this screen at STARTED. The sheet is a dialog
+    // and cancels that gesture if it appears before the screen is RESUMED.
+    if (state.pickerVisible && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
         ProductPickerBottomSheet(
             state = state,
             onIntent = viewModel::onIntent,

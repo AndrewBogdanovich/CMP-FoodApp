@@ -10,6 +10,10 @@ description: >-
 
 Read-only review unless the user asks to fix findings.
 
+## Plane
+
+This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md` for resolution and the verdict comment. A missing Plane item is a critical finding. Do not edit the repo unless the user asks to fix findings. Move the item to Done only when the verdict is Approve and implement has finished.
+
 ## Resolve feature context
 
 1. Read `.specify/feature.json` if present for the active feature directory
@@ -24,6 +28,7 @@ Read-only review unless the user asks to fix findings.
 ## Review dimensions
 
 ### A. Spec quality
+- Plane work item present (`FOODA-N` in the spec header or `.specify/feature.json`)?
 - Goals / non-goals clear?
 - Acceptance criteria testable?
 - Ambiguities left open?

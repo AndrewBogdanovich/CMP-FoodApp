@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,16 +26,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import com.pp.food.app.domain.catalog.ChainAvailability
 import com.pp.food.app.domain.product.Product
 import com.pp.food.app.ui.components.FoodEmptyState
 import com.pp.food.app.ui.components.FoodErrorState
 import com.pp.food.app.ui.components.FoodLoadingState
+import com.pp.food.app.ui.components.FoodPrimaryButton
 import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTopAppBar
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
 import com.pp.food.app.ui.image.productDetailImageRequest
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
+import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -43,6 +47,7 @@ import org.koin.core.parameter.parametersOf
 fun ProductDetailScreen(
     productId: Long,
     onBack: () -> Unit,
+    onSetAddress: () -> Unit,
     viewModel: ProductDetailViewModel = koinViewModel { parametersOf(productId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -50,6 +55,14 @@ fun ProductDetailScreen(
     val colors = FoodTheme.colors
     val scrollBehavior = rememberFoodAppBarScrollBehavior()
     val title = state.product?.name ?: "Продукт"
+
+    LaunchedEffect(viewModel) {
+        viewModel.labels.collectLatest { label ->
+            when (label) {
+                ProductDetailStore.Label.SetAddress -> onSetAddress()
+            }
+        }
+    }
 
     FoodScaffold(
         nestedScrollConnection = scrollBehavior.nestedScrollConnection,
@@ -84,6 +97,11 @@ fun ProductDetailScreen(
             else -> {
                 ProductDetailContent(
                     product = state.product!!,
+                    marks = state.marks,
+                    addressRequired = state.addressRequired,
+                    onSetAddress = {
+                        viewModel.onIntent(ProductDetailStore.Intent.SetAddress)
+                    },
                     contentPadding = innerPadding,
                 )
             }
@@ -94,6 +112,9 @@ fun ProductDetailScreen(
 @Composable
 private fun ProductDetailContent(
     product: Product,
+    marks: List<ChainAvailability>,
+    addressRequired: Boolean,
+    onSetAddress: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val spacing = FoodTheme.spacing
@@ -143,6 +164,27 @@ private fun ProductDetailContent(
                 style = FoodTypography.headlineSmall,
                 color = colors.onBackground,
             )
+        }
+        if (addressRequired) {
+            item {
+                Text(
+                    text = "Чтобы увидеть, есть ли товар в Евроопт и Евроопт Супер, укажите адрес доставки.",
+                    style = FoodTypography.bodyMedium,
+                    color = colors.onSurface,
+                )
+            }
+            item {
+                FoodPrimaryButton(
+                    text = "Указать адрес",
+                    onClick = onSetAddress,
+                )
+            }
+        } else {
+            item { ChainMarks(marks = marks) }
+        }
+        val price = productPriceLabel(product)
+        if (price.isNotEmpty()) {
+            item { DetailRow(label = "Цена", value = price) }
         }
         item {
             DetailRow(label = "Категория", value = product.category)

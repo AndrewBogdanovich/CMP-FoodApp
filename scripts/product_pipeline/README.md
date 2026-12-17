@@ -32,6 +32,9 @@ Enrich / prune only:
 ```bash
 python3 -m pipeline.cli enrich --use-llm
 python3 -m pipeline.cli prune --ttl-days 60
+python3 -m pipeline.cli drop-nonfood
+python3 -m pipeline.cli drop-nonfood --apply
+python3 -m pipeline.cli import-seed
 ```
 
 Push into the app seed after the spreadsheet looks good:

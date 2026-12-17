@@ -23,13 +23,15 @@ Personal-use only. Source of truth for the Food App catalog: `external_resources
    - paginate `category/{id}.json?id=&page=`
    - for each unique `productId`, fetch `product/{id}.json`
 4. **NORMALIZE** — flatten to schema columns (brand, manufacturer, КБЖУ, pack, urls…).
-5. **MERGE** — upsert by `source_key`; never clobber `manual_override=1` fields; union `seen_in_places`.
+5. **MERGE** — upsert by `source_key`; never clobber `manual_override=1` fields; union `seen_in_places`. Incoming rows that are not food for eating are skipped.
 6. **ENRICH**
    - Open Food Facts by barcode, else name/brand search (fill blanks only)
    - heuristics for brand/category
    - optional OpenAI-compatible LLM (`PRODUCT_PIPELINE_LLM_*`)
 7. **PRUNE** — move rows with `last_seen_at` older than 60 days to `archive`.
-8. **EXPORT** — write `products.xlsx`; optionally run `scripts/import_products_xlsx.py` for app seed.
+8. **DROP NON-FOOD** — `drop-nonfood` moves ready meals («Еда от Шефа»), the whole «Детские товары» root, household chemicals, napkins, diapers, and laundry products to `archive`. Without `--apply` it only prints a JSON preview. Sync will not insert these rows again. «Еда от Шефа» (4974) and «Детские товары» (5045) are not crawled.
+9. **EXPORT** — write `products.xlsx`.
+10. **APP DATABASE** — `import-seed` writes `ProductsCatalogSeed.kt` from the spreadsheet. `ProductCatalogSeeder` reloads SQLDelight on the next app launch when `VERSION` changes. The command leaves the seed untouched when the product rows already match.
 
 ## Address / multi-place note
 

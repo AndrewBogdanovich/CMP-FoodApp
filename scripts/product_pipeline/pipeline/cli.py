@@ -11,11 +11,13 @@ from .client import EdostavkaClient
 from .discover import discover_products
 from .enrich_llm import enrich_rows as enrich_llm_rows
 from .enrich_off import enrich_rows as enrich_off_rows
+from .import_seed import SEED_RELATIVE, publish_seed
 from .merge import merge_rows
+from .non_food import partition_non_food
 from .normalize import utc_now_iso
 from .prune import prune_stale
 from .schema import TTL_DAYS_DEFAULT
-from .xlsx_io import load_archive, load_products, save_workbook
+from .xlsx_io import load_archive, load_meta, load_products, save_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parents[1]
@@ -155,6 +157,39 @@ def cmd_prune(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_drop_nonfood(args: argparse.Namespace) -> int:
+    xlsx_path = Path(args.xlsx)
+    products = load_products(xlsx_path)
+    archive = load_archive(xlsx_path)
+    kept, archive, report = partition_non_food(
+        products,
+        archive,
+        sample_limit=args.sample_limit,
+    )
+    applied = bool(args.apply)
+    if applied:
+        meta = load_meta(xlsx_path)
+        meta["last_drop_non_food_at"] = utc_now_iso()
+        meta["last_drop_non_food_removed"] = str(report["removed"])
+        save_workbook(xlsx_path, kept, archive, meta=meta)
+    payload = {
+        "ok": True,
+        "applied": applied,
+        "xlsx": str(xlsx_path),
+        **report,
+    }
+    print(json.dumps(payload, ensure_ascii=False))
+    return 0
+
+
+def cmd_import_seed(args: argparse.Namespace) -> int:
+    xlsx_path = Path(args.xlsx)
+    seed_path = Path(args.seed) if args.seed else REPO_ROOT / SEED_RELATIVE
+    payload = publish_seed(xlsx_path=xlsx_path, seed_path=seed_path, repo_root=REPO_ROOT)
+    print(json.dumps(payload, ensure_ascii=False))
+    return 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     from .status import main as status_main
 
@@ -213,10 +248,31 @@ def build_parser() -> argparse.ArgumentParser:
     prune.add_argument("--ttl-days", type=int, default=TTL_DAYS_DEFAULT)
     prune.set_defaults(func=cmd_prune)
 
+    drop = sub.add_parser(
+        "drop-nonfood",
+        help="Archive ready meals, the whole children's-goods root, household chemicals, and napkins",
+    )
+    drop.add_argument("--xlsx", default=str(DEFAULT_XLSX))
+    drop.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write the archive. Without this flag the command only reports matches.",
+    )
+    drop.add_argument("--sample-limit", type=int, default=8)
+    drop.set_defaults(func=cmd_drop_nonfood)
+
     init = sub.add_parser("init-xlsx", help="Create empty products.xlsx schema")
     init.add_argument("--xlsx", default=str(DEFAULT_XLSX))
     init.add_argument("--force", action="store_true")
     init.set_defaults(func=cmd_init_xlsx)
+
+    publish = sub.add_parser(
+        "import-seed",
+        help="Write products.xlsx into ProductsCatalogSeed.kt so the app database reloads",
+    )
+    publish.add_argument("--xlsx", default=str(DEFAULT_XLSX))
+    publish.add_argument("--seed", default=None, help="Override the generated Kotlin seed path")
+    publish.set_defaults(func=cmd_import_seed)
 
     status = sub.add_parser("status", help="Print catalog health JSON")
     status.add_argument("--xlsx", default=str(DEFAULT_XLSX))

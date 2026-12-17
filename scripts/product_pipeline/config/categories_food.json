@@ -1,10 +1,9 @@
 {
-  "description": "Top-level e-dostavka category IDs treated as food/grocery for default sync. Non-food roots are skipped unless --categories all.",
+  "description": "Top-level e-dostavka category IDs for default sync. include_root_ids applies in food mode. exclude_root_ids always applies, including Еда от Шефа (4974) and Детские товары (5045).",
   "include_root_ids": [
     5138,
     5194,
     5329,
-    4974,
     5131,
     5185,
     5258,
@@ -14,10 +13,11 @@
     5199,
     5091,
     5160,
-    4996,
-    5045
+    4996
   ],
   "exclude_root_ids": [
+    4974,
+    5045,
     5826,
     5215,
     4951,

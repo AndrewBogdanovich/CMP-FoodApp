@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .client import EdostavkaClient
+from .non_food import non_food_reason
 from .normalize import (
     filter_roots,
     normalize_text,
@@ -105,6 +106,7 @@ def discover_products(
     _log(progress, f"unique listing products={len(by_external)}")
 
     rows: list[dict[str, str]] = []
+    skipped_non_food = 0
     for i, (external_id, listing_product) in enumerate(by_external.items(), start=1):
         product = listing_product
         if fetch_details:
@@ -119,8 +121,11 @@ def discover_products(
                 encoding="utf-8",
             )
         row = product_to_row(product, place_id=place_id, now=now)
-        rows.append(row)
+        if non_food_reason(row):
+            skipped_non_food += 1
+        else:
+            rows.append(row)
         if i % 25 == 0 or i == len(by_external):
-            _log(progress, f"normalized {i}/{len(by_external)}")
+            _log(progress, f"normalized {i}/{len(by_external)} kept={len(rows)} skipped_non_food={skipped_non_food}")
 
     return rows

@@ -9,6 +9,8 @@ CREATE TABLE product (
   fat_g TEXT,
   carbs_g TEXT,
   net_weight_g TEXT,
+  volume_ml TEXT,
+  price_byn TEXT,
   pack_text TEXT,
   image_url TEXT
 );
@@ -57,10 +59,12 @@ INSERT INTO product(
   fat_g,
   carbs_g,
   net_weight_g,
+  volume_ml,
+  price_byn,
   pack_text,
   image_url
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateProductBySourceKey:
 UPDATE product SET
@@ -72,6 +76,8 @@ UPDATE product SET
   fat_g = ?,
   carbs_g = ?,
   net_weight_g = ?,
+  volume_ml = ?,
+  price_byn = ?,
   pack_text = ?,
   image_url = ?
 WHERE source_key = ?;

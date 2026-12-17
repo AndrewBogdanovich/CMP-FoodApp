@@ -66,6 +66,8 @@ class ProductCatalogSeeder(
                 fat_g = seed.fatG,
                 carbs_g = seed.carbsG,
                 net_weight_g = seed.netWeightG,
+                volume_ml = seed.volumeMl,
+                price_byn = seed.priceByn,
                 pack_text = seed.packText,
                 image_url = seed.imageUrl,
             )
@@ -79,6 +81,8 @@ class ProductCatalogSeeder(
                 fat_g = seed.fatG,
                 carbs_g = seed.carbsG,
                 net_weight_g = seed.netWeightG,
+                volume_ml = seed.volumeMl,
+                price_byn = seed.priceByn,
                 pack_text = seed.packText,
                 image_url = seed.imageUrl,
                 source_key = seed.sourceKey,

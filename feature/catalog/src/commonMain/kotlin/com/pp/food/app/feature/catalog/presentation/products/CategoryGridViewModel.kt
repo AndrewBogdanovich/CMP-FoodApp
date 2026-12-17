@@ -1,4 +1,4 @@
-package com.pp.food.app.feature.catalog.presentation.home
+package com.pp.food.app.feature.catalog.presentation.products
 
 import androidx.lifecycle.ViewModel
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
@@ -7,17 +7,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
-class CatalogHomeViewModel(
-    catalogHomeStoreFactory: CatalogHomeStoreFactory,
+class CategoryGridViewModel(
+    storeFactory: CategoryGridStoreFactory,
+    category: String,
 ) : ViewModel() {
-    private val store = catalogHomeStoreFactory.create()
+    private val store = storeFactory.create(category)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<CatalogHomeStore.State> = store.stateFlow
+    val state: StateFlow<CategoryGridStore.State> = store.stateFlow
 
-    val labels: Flow<CatalogHomeStore.Label> = store.labels
+    val labels: Flow<CategoryGridStore.Label> = store.labels
 
-    fun onIntent(intent: CatalogHomeStore.Intent) {
+    fun onIntent(intent: CategoryGridStore.Intent) {
         store.accept(intent)
     }
 

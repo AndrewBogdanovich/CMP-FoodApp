@@ -55,6 +55,21 @@ def load_products(path: Path) -> list[dict[str, str]]:
     return products
 
 
+def load_meta(path: Path) -> dict[str, str]:
+    if not path.is_file():
+        return {}
+    wb = load_workbook(path, read_only=True, data_only=True)
+    if "meta" not in wb.sheetnames:
+        return {}
+    rows = wb["meta"].iter_rows(values_only=True)
+    next(rows, None)
+    meta: dict[str, str] = {}
+    for row in rows:
+        if row and row[0]:
+            meta[str(row[0])] = "" if row[1] is None else str(row[1])
+    return meta
+
+
 def load_archive(path: Path) -> list[dict[str, str]]:
     if not path.is_file():
         return []

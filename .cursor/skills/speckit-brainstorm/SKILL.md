@@ -12,6 +12,10 @@ description: >-
 Turn a rough idea into structured intake ready for `/speckit-specify`.
 Do **not** write code or create `spec.md` here unless the user explicitly asks.
 
+## Plane
+
+This command runs only after the feature has a Plane work item. Follow **Plane** in `.specify/memory/constitution.md`: resolve or create the FoodApp item, store `plane_identifier` in `.specify/feature.json`, and comment this step on that item. `tasks.md` does not replace the Plane item.
+
 ## Inputs
 
 Use `$ARGUMENTS`, conversation context, and optionally fill from

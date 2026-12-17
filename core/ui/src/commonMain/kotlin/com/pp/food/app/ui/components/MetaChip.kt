@@ -23,6 +23,7 @@ fun MetaChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
 ) {
     val colors = FoodTheme.colors
     val spacing = FoodTheme.spacing
@@ -55,6 +56,14 @@ fun MetaChip(
             style = FoodTypography.labelLarge,
             color = fg,
         )
+        if (trailingIcon != null) {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(spacing.iconSm),
+            )
+        }
     }
 }
 

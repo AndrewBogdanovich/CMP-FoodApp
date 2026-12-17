@@ -1,0 +1,2 @@
+ALTER TABLE product ADD COLUMN volume_ml TEXT;
+ALTER TABLE product ADD COLUMN price_byn TEXT;

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .non_food import non_food_reason
 from .normalize import normalize_text, utc_now_iso
 from .schema import MANUAL_OVERRIDE_FIELDS
 
@@ -30,12 +31,15 @@ def merge_rows(
         if key:
             by_key[key] = dict(row)
 
-    stats = {"inserted": 0, "updated": 0, "skipped_blank": 0}
+    stats = {"inserted": 0, "updated": 0, "skipped_blank": 0, "skipped_non_food": 0}
 
     for incoming in incoming_rows:
         key = normalize_text(incoming.get("source_key"))
         if not key:
             stats["skipped_blank"] += 1
+            continue
+        if non_food_reason(incoming):
+            stats["skipped_non_food"] += 1
             continue
         current = by_key.get(key)
         if current is None:

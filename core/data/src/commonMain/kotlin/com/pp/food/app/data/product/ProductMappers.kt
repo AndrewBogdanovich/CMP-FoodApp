@@ -15,6 +15,8 @@ internal fun ProductRow.toDomain(): Product =
         fatG = fat_g.nullIfBlank(),
         carbsG = carbs_g.nullIfBlank(),
         netWeightG = net_weight_g.nullIfBlank(),
+        volumeMl = volume_ml.nullIfBlank(),
+        priceByn = price_byn.nullIfBlank(),
         packText = pack_text.nullIfBlank(),
         imageUrl = image_url.nullIfBlank(),
     )

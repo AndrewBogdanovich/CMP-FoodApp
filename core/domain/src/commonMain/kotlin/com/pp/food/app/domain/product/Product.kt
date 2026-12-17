@@ -11,6 +11,8 @@ data class Product(
     val fatG: String? = null,
     val carbsG: String? = null,
     val netWeightG: String? = null,
+    val volumeMl: String? = null,
+    val priceByn: String? = null,
     val packText: String? = null,
     val imageUrl: String? = null,
 )

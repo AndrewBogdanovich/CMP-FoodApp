@@ -17,6 +17,10 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Plane
+
+Keep the **Plane** section in `.specify/memory/constitution.md` unless the user explicitly removes it. Before rewriting, resolve or create the FoodApp work item from that section and comment this step on it. This command still writes only the constitution file.
+
 ## Scope Guard
 
 This command's own work is limited to updating the project constitution itself. Dependent templates
