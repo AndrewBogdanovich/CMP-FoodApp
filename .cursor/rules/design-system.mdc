@@ -21,6 +21,12 @@ When adding or changing UI in this Food App (CMP):
    - Skip only when there is no meaningful vertical scroll (e.g. map-first AddressPicker, static empty/loading-only shells).
    - Do not invent a custom collapse animation — stay on the DS helpers above.
    - A scrolling screen keeps its `rememberLazyListState` / `rememberLazyGridState` / `rememberScrollState` (and each nested row) for as long as its back-stack entry exists. Do not scroll to the start on entry. Do not store the index in DataStore, domain, or a Store. The top bar stays `rememberFoodAppBarScrollBehavior`.
+7. **Floating glass bottom bar:**
+   - `FoodNavigationBar` floats over content, inset from the screen edges with `spacing.md` / `spacing.xs`, content height `56.dp`, with a glass fill. Android and iOS before 26 use Haze. iOS 26 and later use system Liquid Glass unless Reduce Transparency is on.
+   - Root tab content draws full-bleed under the bar. `AppNavHost` publishes `LocalFoodBottomBarInset`.
+   - Scrolling screens add that inset to bottom `contentPadding` (`PaddingValues.withFoodBottomBarInset()`). Pinned actions and empty/loading/error states use `Modifier.foodBottomBarClearance()`.
+   - Do not pad the feature viewport with the inset. Feature `FoodScaffold` `innerPadding` stays the top app bar.
+   - The bottom bar stays visible on nested screens and does not hide on scroll.
 
 ```kotlin
 val scrollBehavior = rememberFoodAppBarScrollBehavior()

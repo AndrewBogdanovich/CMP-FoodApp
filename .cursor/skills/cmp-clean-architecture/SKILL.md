@@ -103,6 +103,12 @@ over new expect/actual when both platforms can share an abstraction.
   Do not scroll to the start on entry. Do not store the index in DataStore, domain, or a
   Store. The top bar stays `rememberFoodAppBarScrollBehavior`
 - Exception: no vertical scroll (e.g. map-first AddressPicker)
+- `FoodNavigationBar` is the floating glass bar, inset with `spacing.md` / `spacing.xs`, content height `56.dp`. Android and iOS before 26 use Haze. iOS 26 and later use system Liquid Glass unless Reduce Transparency is on. Root tab content draws under it.
+  Scrolling screens add `LocalFoodBottomBarInset` to bottom `contentPadding`
+  (`withFoodBottomBarInset()`). Pinned actions and empty/loading/error states use
+  `foodBottomBarClearance()`. Do not pad the feature viewport with that inset.
+  Feature `innerPadding` stays the top app bar. The bottom bar stays on nested
+  screens and does not hide on scroll.
 
 ## Anti-patterns
 

@@ -2,6 +2,7 @@ package com.pp.food.app.feature.settings.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,7 @@ import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTopAppBar
 import com.pp.food.app.ui.components.SettingsOptionRow
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
 import org.koin.compose.viewmodel.koinViewModel
@@ -50,7 +52,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(scrollState)
-                .padding(spacing.lg),
+                .padding(PaddingValues(spacing.lg).withFoodBottomBarInset()),
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             Text(

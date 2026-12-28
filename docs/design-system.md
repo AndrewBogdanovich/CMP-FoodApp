@@ -5,7 +5,7 @@
 
 ## Concept
 Editorial food product UI: warm paper backgrounds, deep ink-navy accents, open chrome  
-(AppBar + bottom nav share `background` so the app doesn’t feel boxed).
+(AppBar keeps `background`; the bottom bar floats over content with a glass fill).
 
 ## Tokens (`FoodTheme.*`)
 | Token | Type |
@@ -18,8 +18,9 @@ Editorial food product UI: warm paper backgrounds, deep ink-navy accents, open c
 
 ## Chrome
 - `FoodTopAppBar` → `colors.background` / `onBackground`
-- `FoodNavigationBar` → `colors.background` + hairline `outlineSubtle`
-- Screens: `FoodScaffold` + consume `PaddingValues`; root insets empty (edge-to-edge)
+- `FoodNavigationBar` → floating glass bar, inset from the screen edges with `spacing.md` / `spacing.xs`, content height `56.dp`. Android and iOS before 26 use Haze backdrop blur with a `FoodTheme` tint. iOS 26 and later use the system Liquid Glass material unless Reduce Transparency is on. Dense fill is used when blur cannot run or the device reduces transparency.
+- Root `AppNavHost` draws tab content full-bleed and publishes `LocalFoodBottomBarInset`.
+- Screens: `FoodScaffold` + consume `PaddingValues`; root insets empty (edge-to-edge). Feature `innerPadding` stays the top app bar. Scrolling screens add `LocalFoodBottomBarInset` to bottom `contentPadding`. Pinned actions and empty/loading/error states use `foodBottomBarClearance()`. Do not pad the feature viewport with that inset.
 
 ### Collapsing AppBar on scroll
 **Rule:** any screen whose main content scrolls vertically must hide the AppBar while

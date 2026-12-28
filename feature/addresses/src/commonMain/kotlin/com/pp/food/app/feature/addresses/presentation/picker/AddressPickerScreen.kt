@@ -38,6 +38,8 @@ import com.pp.food.app.ui.components.FoodPrimaryButton
 import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTextField
 import com.pp.food.app.ui.components.FoodTopAppBar
+import com.pp.food.app.ui.components.foodBottomBarClearance
+import com.pp.food.app.ui.components.foodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
 import kotlinx.coroutines.flow.collectLatest
@@ -125,122 +127,138 @@ fun AddressPickerScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        val bottomBarInset = foodBottomBarInset()
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = spacing.lg),
+                .padding(innerPadding),
         ) {
-            FoodTextField(
-                value = state.query,
-                onValueChange = { viewModel.onIntent(AddressPickerStore.Intent.QueryChanged(it)) },
-                modifier = Modifier.padding(top = spacing.md),
-                label = "Поиск адреса в Беларуси",
-            )
-            if (state.suggestions.isNotEmpty()) {
-                LazyColumn(
-                    state = suggestionsListState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(spacing.suggestionPanel)
-                        .padding(top = spacing.xs),
-                ) {
-                    items(
-                        state.suggestions,
-                        key = { it.label + it.point.latitude + it.point.longitude },
-                    ) { item ->
-                        Text(
-                            text = item.label,
-                            style = FoodTypography.bodyLarge,
-                            color = colors.onSurface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.onIntent(
-                                        AddressPickerStore.Intent.SuggestionSelected(item),
-                                    )
-                                }
-                                .padding(horizontal = spacing.xs, vertical = spacing.md),
-                        )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = spacing.lg),
+            ) {
+                FoodTextField(
+                    value = state.query,
+                    onValueChange = { viewModel.onIntent(AddressPickerStore.Intent.QueryChanged(it)) },
+                    modifier = Modifier.padding(top = spacing.md),
+                    label = "Поиск адреса в Беларуси",
+                )
+                if (state.suggestions.isNotEmpty()) {
+                    LazyColumn(
+                        state = suggestionsListState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(spacing.suggestionPanel)
+                            .padding(top = spacing.xs),
+                    ) {
+                        items(
+                            state.suggestions,
+                            key = { it.label + it.point.latitude + it.point.longitude },
+                        ) { item ->
+                            Text(
+                                text = item.label,
+                                style = FoodTypography.bodyLarge,
+                                color = colors.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        viewModel.onIntent(
+                                            AddressPickerStore.Intent.SuggestionSelected(item),
+                                        )
+                                    }
+                                    .padding(horizontal = spacing.xs, vertical = spacing.md),
+                            )
+                        }
                     }
                 }
-            }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(top = spacing.md, bottom = spacing.md)
-                    .clip(shapes.lg),
-            ) {
-                MaplibreMap(
-                    modifier = Modifier.fillMaxSize(),
-                    baseStyle = BaseStyle.Uri(OPEN_FREE_MAP_STYLE),
-                    cameraState = cameraState,
-                    onMapClick = { position, _ ->
-                        viewModel.onIntent(
-                            AddressPickerStore.Intent.PinChanged(
-                                point = GeoPoint(
-                                    latitude = position.latitude,
-                                    longitude = position.longitude,
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(top = spacing.md)
+                        .clip(shapes.lg),
+                ) {
+                    MaplibreMap(
+                        modifier = Modifier.fillMaxSize(),
+                        baseStyle = BaseStyle.Uri(OPEN_FREE_MAP_STYLE),
+                        cameraState = cameraState,
+                        onMapClick = { position, _ ->
+                            viewModel.onIntent(
+                                AddressPickerStore.Intent.PinChanged(
+                                    point = GeoPoint(
+                                        latitude = position.latitude,
+                                        longitude = position.longitude,
+                                    ),
+                                    resolveAddress = true,
+                                    moveCamera = true,
                                 ),
-                                resolveAddress = true,
-                                moveCamera = true,
-                            ),
+                            )
+                            ClickResult.Consume
+                        },
+                    )
+                    Text(
+                        text = "📍",
+                        style = FoodTypography.headlineSmall,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                    if (state.isResolving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(spacing.md)
+                                .size(spacing.iconMd),
+                            color = colors.primary,
                         )
-                        ClickResult.Consume
-                    },
-                )
-                Text(
-                    text = "📍",
-                    style = FoodTypography.headlineSmall,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-                if (state.isResolving) {
-                    CircularProgressIndicator(
+                    }
+                    MapZoomControls(
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
+                            .align(Alignment.CenterEnd)
                             .padding(spacing.md)
-                            .size(spacing.iconMd),
-                        color = colors.primary,
+                            .padding(bottom = bottomBarInset),
+                        onZoomIn = {
+                            scope.launch { cameraState.zoomBy(MAP_ZOOM_STEP) }
+                        },
+                        onZoomOut = {
+                            scope.launch { cameraState.zoomBy(-MAP_ZOOM_STEP) }
+                        },
+                    )
+                    Text(
+                        text = "OpenFreeMap · OSM · Photon",
+                        style = FoodTypography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(spacing.sm)
+                            .padding(bottom = bottomBarInset + spacing.buttonHeight + spacing.lg),
                     )
                 }
-                MapZoomControls(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(spacing.md),
-                    onZoomIn = {
-                        scope.launch { cameraState.zoomBy(MAP_ZOOM_STEP) }
-                    },
-                    onZoomOut = {
-                        scope.launch { cameraState.zoomBy(-MAP_ZOOM_STEP) }
-                    },
-                )
-                Text(
-                    text = "OpenFreeMap · OSM · Photon",
-                    style = FoodTypography.labelSmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(spacing.sm),
-                )
             }
 
-            state.error?.let {
-                Text(
-                    text = it,
-                    color = colors.error,
-                    style = FoodTypography.bodyMedium,
-                    modifier = Modifier.padding(bottom = spacing.sm),
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.lg)
+                    .foodBottomBarClearance()
+                    .padding(bottom = spacing.lg),
+            ) {
+                state.error?.let {
+                    Text(
+                        text = it,
+                        color = colors.error,
+                        style = FoodTypography.bodyMedium,
+                        modifier = Modifier.padding(bottom = spacing.sm),
+                    )
+                }
+                FoodPrimaryButton(
+                    text = if (state.isSaving) "Сохранение…" else "Сохранить",
+                    onClick = { viewModel.onIntent(AddressPickerStore.Intent.Save) },
+                    enabled = state.canSave,
+                    icon = Icons.Filled.MyLocation,
                 )
             }
-            FoodPrimaryButton(
-                text = if (state.isSaving) "Сохранение…" else "Сохранить",
-                onClick = { viewModel.onIntent(AddressPickerStore.Intent.Save) },
-                enabled = state.canSave,
-                icon = Icons.Filled.MyLocation,
-                modifier = Modifier.padding(bottom = spacing.lg),
-            )
         }
     }
 }

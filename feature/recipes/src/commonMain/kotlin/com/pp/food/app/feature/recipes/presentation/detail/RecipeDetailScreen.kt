@@ -27,12 +27,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pp.food.app.domain.recipe.RecipeIngredient
 import com.pp.food.app.domain.recipe.RecipeNutrition
 import com.pp.food.app.domain.recipe.RecipeStep
+import com.pp.food.app.ui.components.FoodCoverBottomBar
 import com.pp.food.app.ui.components.FoodErrorState
 import com.pp.food.app.ui.components.FoodLoadingState
 import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTopAppBar
 import com.pp.food.app.ui.components.NutritionPill
+import com.pp.food.app.ui.components.foodBottomBarClearance
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
 import kotlinx.coroutines.flow.collectLatest
@@ -65,6 +68,7 @@ fun RecipeDetailScreen(
     }
 
     if (state.showDeleteConfirm) {
+        FoodCoverBottomBar()
         AlertDialog(
             onDismissRequest = {
                 viewModel.onIntent(RecipeDetailStore.Intent.CancelDelete)
@@ -124,13 +128,19 @@ fun RecipeDetailScreen(
     ) { innerPadding ->
         when {
             state.isLoading -> {
-                FoodLoadingState(modifier = Modifier.padding(innerPadding))
+                FoodLoadingState(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
+                )
             }
             state.error != null -> {
                 FoodErrorState(
                     message = state.error.orEmpty(),
                     onRetry = { viewModel.onIntent(RecipeDetailStore.Intent.Retry) },
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
                 )
             }
             state.detail != null -> {
@@ -140,7 +150,7 @@ fun RecipeDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentPadding = PaddingValues(spacing.lg),
+                    contentPadding = PaddingValues(spacing.lg).withFoodBottomBarInset(),
                     verticalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {
                     item {

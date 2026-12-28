@@ -38,7 +38,9 @@ import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTopAppBar
 import com.pp.food.app.ui.components.MetaChip
 import com.pp.food.app.ui.components.NutritionPill
+import com.pp.food.app.ui.components.foodBottomBarClearance
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
 import kotlinx.coroutines.flow.collectLatest
@@ -91,13 +93,19 @@ fun HomeScreen(
     ) { innerPadding ->
         when {
             state.recipesLoading && state.recipes.isEmpty() -> {
-                FoodLoadingState(modifier = Modifier.padding(innerPadding))
+                FoodLoadingState(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
+                )
             }
             state.recipesError != null && state.recipes.isEmpty() -> {
                 FoodErrorState(
                     message = state.recipesError.orEmpty(),
                     onRetry = { viewModel.onIntent(HomeStore.Intent.RetrySeed) },
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
                 )
             }
             else -> {
@@ -111,7 +119,7 @@ fun HomeScreen(
                         end = spacing.lg,
                         top = spacing.md,
                         bottom = spacing.xl,
-                    ),
+                    ).withFoodBottomBarInset(),
                     verticalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {
                     item {
