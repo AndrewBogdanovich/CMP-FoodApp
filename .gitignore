@@ -34,6 +34,10 @@ iosApp/**/*.pbxuser
 iosApp/**/timeline.xctimeline
 iosApp/**/playground.xcworkspace
 
+## Python
+__pycache__/
+*.pyc
+
 ## Logs / env
 *.log
 .env*

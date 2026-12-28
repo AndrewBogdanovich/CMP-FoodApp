@@ -37,11 +37,14 @@ python3 -m pipeline.cli drop-nonfood --apply
 python3 -m pipeline.cli import-seed
 ```
 
-Push into the app seed after the spreadsheet looks good:
+Push into the app JSON catalog after the spreadsheet looks good:
 
 ```bash
+python3 -m pipeline.cli import-seed
 python3 scripts/import_products_xlsx.py
 ```
+
+Both commands write `core/data/src/commonMain/composeResources/files/products_catalog_seed.json` and update `ProductsCatalogSeed.VERSION`. They leave the file and version unchanged when the product rows already match.
 
 ## Optional LLM
 

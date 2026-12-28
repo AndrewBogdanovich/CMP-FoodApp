@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
@@ -51,6 +53,8 @@ kotlin {
             implementation(libs.datastore.preferences.core)
 
             implementation(libs.kermit)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.components.resources)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
