@@ -268,10 +268,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     publish = sub.add_parser(
         "import-seed",
-        help="Write products.xlsx into ProductsCatalogSeed.kt so the app database reloads",
+        help="Write products.xlsx into products_catalog_seed.json so the app database reloads",
     )
     publish.add_argument("--xlsx", default=str(DEFAULT_XLSX))
-    publish.add_argument("--seed", default=None, help="Override the generated Kotlin seed path")
+    publish.add_argument(
+        "--seed",
+        default=None,
+        help="Override the ProductsCatalogSeed.kt VERSION path. Product rows still go to the JSON catalog.",
+    )
     publish.set_defaults(func=cmd_import_seed)
 
     status = sub.add_parser("status", help="Print catalog health JSON")

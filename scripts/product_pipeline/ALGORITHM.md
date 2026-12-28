@@ -31,7 +31,7 @@ Personal-use only. Source of truth for the Food App catalog: `external_resources
 7. **PRUNE** — move rows with `last_seen_at` older than 60 days to `archive`.
 8. **DROP NON-FOOD** — `drop-nonfood` moves ready meals («Еда от Шефа»), the whole «Детские товары» root, household chemicals, napkins, diapers, and laundry products to `archive`. Without `--apply` it only prints a JSON preview. Sync will not insert these rows again. «Еда от Шефа» (4974) and «Детские товары» (5045) are not crawled.
 9. **EXPORT** — write `products.xlsx`.
-10. **APP DATABASE** — `import-seed` writes `ProductsCatalogSeed.kt` from the spreadsheet. `ProductCatalogSeeder` reloads SQLDelight on the next app launch when `VERSION` changes. The command leaves the seed untouched when the product rows already match.
+10. **APP DATABASE** — `import-seed` writes `products_catalog_seed.json` from the spreadsheet and updates `ProductsCatalogSeed.VERSION`. `ProductCatalogSeeder` reloads SQLDelight on the next app launch when `VERSION` changes. The command leaves the JSON file and version untouched when the product rows already match.
 
 ## Address / multi-place note
 
