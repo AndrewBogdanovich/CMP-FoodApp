@@ -1,9 +1,7 @@
 package com.pp.food.app.navigation
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
@@ -14,13 +12,19 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -37,10 +41,13 @@ import com.pp.food.app.feature.home.presentation.HomeScreen
 import com.pp.food.app.feature.recipes.presentation.detail.RecipeDetailScreen
 import com.pp.food.app.feature.recipes.presentation.editor.RecipeEditorScreen
 import com.pp.food.app.feature.settings.presentation.SettingsScreen
+import com.pp.food.app.ui.components.FoodBottomBarCoverState
 import com.pp.food.app.ui.components.FoodNavItem
 import com.pp.food.app.ui.components.FoodNavigationBar
-import com.pp.food.app.ui.components.FoodScaffold
-import com.pp.food.app.ui.theme.FoodTheme
+import com.pp.food.app.ui.components.LocalFoodBottomBarCover
+import com.pp.food.app.ui.components.LocalFoodBottomBarInset
+import com.pp.food.app.ui.components.foodHazeSource
+import com.pp.food.app.ui.components.rememberFoodHazeState
 
 private enum class RootTab(
     val label: String,
@@ -125,14 +132,32 @@ fun AppNavHost(
     val catalogNavController = rememberNavController()
     val addressNavController = rememberNavController()
     val settingsNavController = rememberNavController()
+    val hazeState = rememberFoodHazeState()
+    val density = LocalDensity.current
+    var bottomBarInset by remember { mutableStateOf(0.dp) }
+    val bottomBarCover = remember { FoodBottomBarCoverState() }
 
-    // Root owns only the bottom nav. contentWindowInsets=0 so status-bar insets
-    // stay available for each screen's TopAppBar (avoids "double AppBar" with edge-to-edge).
-    FoodScaffold(
-        modifier = modifier,
-        containerColor = FoodTheme.colors.background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
+    // Root owns only the bottom nav. Tab content draws full-bleed under the floating bar.
+    CompositionLocalProvider(
+        LocalFoodBottomBarInset provides bottomBarInset,
+        LocalFoodBottomBarCover provides bottomBarCover,
+    ) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .foodHazeSource(hazeState),
+            ) {
+                val openAddressTab = { selectedTab = RootTab.Address }
+                when (selectedTab) {
+                    RootTab.Home -> HomeTabNavHost(homeNavController, openAddressTab)
+                    RootTab.Catalog -> CatalogTabNavHost(catalogNavController, openAddressTab)
+                    RootTab.Address -> AddressTabNavHost(addressNavController)
+                    RootTab.Settings -> SettingsTabNavHost(settingsNavController)
+                }
+            }
             FoodNavigationBar(
                 items = RootTab.entries.map { tab ->
                     FoodNavItem(
@@ -143,21 +168,13 @@ fun AppNavHost(
                         onClick = { selectedTab = tab },
                     )
                 },
+                hazeState = hazeState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { size ->
+                        bottomBarInset = with(density) { size.height.toDp() }
+                    },
             )
-        },
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .padding(bottom = innerPadding.calculateBottomPadding())
-                .consumeWindowInsets(innerPadding),
-        ) {
-            val openAddressTab = { selectedTab = RootTab.Address }
-            when (selectedTab) {
-                RootTab.Home -> HomeTabNavHost(homeNavController, openAddressTab)
-                RootTab.Catalog -> CatalogTabNavHost(catalogNavController, openAddressTab)
-                RootTab.Address -> AddressTabNavHost(addressNavController)
-                RootTab.Settings -> SettingsTabNavHost(settingsNavController)
-            }
         }
     }
 }

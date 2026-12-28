@@ -44,7 +44,9 @@ import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTextField
 import com.pp.food.app.ui.components.FoodTopAppBar
 import com.pp.food.app.ui.components.MetaChip
+import com.pp.food.app.ui.components.foodBottomBarClearance
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
 import kotlinx.coroutines.flow.collectLatest
@@ -124,14 +126,16 @@ fun ProductCatalogScreen(
                         FoodErrorState(
                             message = state.error.orEmpty(),
                             onRetry = { viewModel.onIntent(ProductCatalogStore.Intent.Retry) },
+                            modifier = Modifier.foodBottomBarClearance(),
                         )
                     }
-                    showLoading -> FoodLoadingState()
+                    showLoading -> FoodLoadingState(modifier = Modifier.foodBottomBarClearance())
                     showEmpty -> {
                         FoodEmptyState(
                             title = "Ничего не найдено",
                             message = "Попробуйте другой запрос или категорию",
                             icon = Icons.Outlined.SearchOff,
+                            modifier = Modifier.foodBottomBarClearance(),
                         )
                     }
                     else -> {
@@ -142,7 +146,7 @@ fun ProductCatalogScreen(
                             state = gridState,
                             verticalArrangement = Arrangement.spacedBy(spacing.sm),
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                            contentPadding = PaddingValues(bottom = spacing.xl),
+                            contentPadding = PaddingValues(bottom = spacing.xl).withFoodBottomBarInset(),
                         ) {
                             if (browsing) {
                                 items(

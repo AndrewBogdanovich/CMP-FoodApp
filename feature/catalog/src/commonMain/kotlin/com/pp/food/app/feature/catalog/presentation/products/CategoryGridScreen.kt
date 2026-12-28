@@ -26,7 +26,9 @@ import com.pp.food.app.ui.components.FoodLoadingState
 import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTextField
 import com.pp.food.app.ui.components.FoodTopAppBar
+import com.pp.food.app.ui.components.foodBottomBarClearance
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.theme.FoodTheme
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.viewmodel.koinViewModel
@@ -91,13 +93,15 @@ fun CategoryGridScreen(
                         FoodErrorState(
                             message = state.error.orEmpty(),
                             onRetry = { viewModel.onIntent(CategoryGridStore.Intent.Retry) },
+                            modifier = Modifier.foodBottomBarClearance(),
                         )
                     }
-                    showLoading -> FoodLoadingState()
+                    showLoading -> FoodLoadingState(modifier = Modifier.foodBottomBarClearance())
                     state.products.isEmpty() -> {
                         FoodEmptyState(
                             title = "Ничего не найдено",
                             icon = Icons.Outlined.SearchOff,
+                            modifier = Modifier.foodBottomBarClearance(),
                         )
                     }
                     else -> {
@@ -107,7 +111,7 @@ fun CategoryGridScreen(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(spacing.sm),
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                            contentPadding = PaddingValues(bottom = spacing.xl),
+                            contentPadding = PaddingValues(bottom = spacing.xl).withFoodBottomBarInset(),
                         ) {
                             items(
                                 items = state.products,

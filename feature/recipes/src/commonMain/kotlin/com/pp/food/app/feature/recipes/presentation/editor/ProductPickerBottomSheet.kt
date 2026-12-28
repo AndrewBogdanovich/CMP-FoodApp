@@ -42,6 +42,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import com.pp.food.app.domain.product.Product
 import com.pp.food.app.ui.components.FoodCard
+import com.pp.food.app.ui.components.FoodCoverBottomBar
 import com.pp.food.app.ui.components.FoodEmptyState
 import com.pp.food.app.ui.components.FoodErrorState
 import com.pp.food.app.ui.components.FoodLoadingState
@@ -73,6 +74,7 @@ fun ProductPickerBottomSheet(
         keyboardController?.hide()
     }
 
+    FoodCoverBottomBar()
     ModalBottomSheet(
         onDismissRequest = {
             dismissKeyboard()

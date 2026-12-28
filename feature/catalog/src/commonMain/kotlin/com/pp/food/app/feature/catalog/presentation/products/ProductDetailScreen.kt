@@ -36,7 +36,9 @@ import com.pp.food.app.ui.components.FoodLoadingState
 import com.pp.food.app.ui.components.FoodPrimaryButton
 import com.pp.food.app.ui.components.FoodScaffold
 import com.pp.food.app.ui.components.FoodTopAppBar
+import com.pp.food.app.ui.components.foodBottomBarClearance
 import com.pp.food.app.ui.components.rememberFoodAppBarScrollBehavior
+import com.pp.food.app.ui.components.withFoodBottomBarInset
 import com.pp.food.app.ui.image.productDetailImageRequest
 import com.pp.food.app.ui.theme.FoodTheme
 import com.pp.food.app.ui.theme.FoodTypography
@@ -80,13 +82,19 @@ fun ProductDetailScreen(
     ) { innerPadding ->
         when {
             state.isLoading -> {
-                FoodLoadingState(modifier = Modifier.padding(innerPadding))
+                FoodLoadingState(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
+                )
             }
             state.error != null -> {
                 FoodErrorState(
                     message = state.error.orEmpty(),
                     onRetry = { viewModel.onIntent(ProductDetailStore.Intent.Retry) },
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
                 )
             }
             state.notFound || state.product == null -> {
@@ -94,7 +102,9 @@ fun ProductDetailScreen(
                     title = "Продукт не найден",
                     message = "Возможно, каталог обновился. Вернитесь назад.",
                     icon = Icons.Outlined.Inventory2,
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .foodBottomBarClearance(),
                 )
             }
             else -> {
@@ -136,7 +146,7 @@ private fun ProductDetailContent(
             end = spacing.lg,
             top = spacing.md,
             bottom = spacing.xl,
-        ),
+        ).withFoodBottomBarInset(),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         item {

@@ -16,6 +16,7 @@ datastore = "1.2.1"
 kermit = "2.1.0"
 mvikotlin = "4.4.0"
 maplibreCompose = "0.14.0"
+haze = "1.7.2"
 
 [libraries]
 # Compose Multiplatform
@@ -77,6 +78,10 @@ mvikotlin-extensions-coroutines = { module = "com.arkivanov.mvikotlin:mvikotlin-
 
 # MapLibre
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibreCompose" }
+
+# Backdrop blur
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "haze" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
